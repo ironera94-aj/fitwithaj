@@ -28,17 +28,14 @@ npm run dev
 ```
 *(On Windows PowerShell with restricted script execution, use `npm.cmd install` and `npm.cmd run dev`.)*
 
-## Build for Production
-```bash
-npm run build
-npm run preview
-```
+## Host on GitHub Pages
+This project includes a GitHub Actions workflow (`.github/workflows/deploy.yml`) and uses `HashRouter` + relative `base: './'` so it works out of the box on GitHub Pages.
 
-## Deploy to Vercel
-1. Push this repository to GitHub, GitLab, or Bitbucket.
-2. Import the project in [Vercel](https://vercel.com/new).
-3. Vercel auto-detects **Vite**:
-   - **Build Command**: `npm run build`
-   - **Output Directory**: `dist`
-4. `vercel.json` is already configured with an SPA rewrite (`/(.*) -> /index.html`) so React Router routes work on page refresh.
-5. Click **Deploy**.
+1. Create an empty repository (e.g. `fitwithaj`) at https://github.com/new.
+2. Push this repo:
+   ```bash
+   git remote add origin https://github.com/ironera94-aj/fitwithaj.git
+   git push -u origin main
+   ```
+3. On GitHub, open **Settings → Pages**, and set **Source** to **GitHub Actions**.
+4. Your site will automatically build and deploy to `https://ironera94-aj.github.io/fitwithaj/`.

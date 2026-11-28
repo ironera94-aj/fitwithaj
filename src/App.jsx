@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider } from './context/ToastContext';
@@ -22,7 +22,7 @@ export function App() {
         <ToastProvider>
           <AuthProvider>
             <GymProvider>
-              <BrowserRouter>
+              <HashRouter>
                 <Routes>
                   <Route path="/login" element={<LoginPage />} />
                   <Route
@@ -45,7 +45,7 @@ export function App() {
                   <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
                 <ToastContainer />
-              </BrowserRouter>
+              </HashRouter>
             </GymProvider>
           </AuthProvider>
         </ToastProvider>
