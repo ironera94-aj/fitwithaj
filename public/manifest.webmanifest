@@ -1,0 +1,17 @@
+{
+  "name": "FitWithAj",
+  "short_name": "FitWithAj",
+  "description": "Gym management dashboard for members, plans, attendance, payments, trainers, and classes.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0A0A0F",
+  "theme_color": "#0A0A0F",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
