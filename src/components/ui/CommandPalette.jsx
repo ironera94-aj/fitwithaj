@@ -12,7 +12,10 @@ import {
   RefreshCw,
   MessageSquarePlus,
   Tag,
+  BarChart3,
   Wallet,
+  ShieldCheck,
+  KeyRound,
   Settings,
   ArrowRight,
 } from 'lucide-react';
@@ -32,9 +35,12 @@ const PAGES = [
   { label: 'Renewal Center', to: '/renewals', icon: RefreshCw },
   { label: 'Enquiries & Leads', to: '/enquiries', icon: MessageSquarePlus },
   { label: 'Offers & Coupons', to: '/offers', icon: Tag },
+  { label: 'Reports & Analytics', to: '/reports', icon: BarChart3 },
   { label: 'Expenses Tracker', to: '/expenses', icon: Wallet, adminOnly: true },
   { label: 'Trainers & Classes', to: '/trainers-classes', icon: Dumbbell },
+  { label: 'Audit Log', to: '/audit-log', icon: ShieldCheck, adminOnly: true },
   { label: 'Settings & Backup', to: '/settings', icon: Settings },
+  { label: 'Change Password', to: '/change-password', icon: KeyRound },
 ];
 
 export function CommandPalette({ isOpen, onClose }) {

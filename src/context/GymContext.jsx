@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import { useLocalStorage } from '../hooks/useLocalStorage';
+import { useAuth } from './AuthContext';
 import { createSeedData } from '../data/seedData';
 import {
   addDaysISO,
@@ -11,6 +12,7 @@ import {
 const GymContext = createContext(null);
 
 export function GymProvider({ children }) {
+  const { session } = useAuth();
   const [seed] = useState(() => createSeedData());
   const [isLoading, setIsLoading] = useState(true);
 
@@ -24,6 +26,20 @@ export function GymProvider({ children }) {
   const [gymSettings, setGymSettings] = useLocalStorage('fitwithaj_gym_settings', seed.gymSettings);
   const [enquiries, setEnquiries] = useLocalStorage('fitwithaj_enquiries', seed.enquiries);
   const [offers, setOffers] = useLocalStorage('fitwithaj_offers', seed.offers);
+  const [auditLogs, setAuditLogs] = useLocalStorage('fitwithaj_audit_logs', []);
+
+  const logAudit = (action, entity, summary) => {
+    const entry = {
+      id: `aud-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      timestamp: new Date().toISOString(),
+      actorUsername: session?.username || 'system',
+      actorRole: session?.role || 'System',
+      action,
+      entity,
+      summary,
+    };
+    setAuditLogs((prev) => [entry, ...prev].slice(0, 500));
+  };
 
   useEffect(() => {
     const timer = setTimeout(() => setIsLoading(false), 180);
@@ -40,6 +56,7 @@ export function GymProvider({ children }) {
       description: planData.description?.trim() || '',
     };
     setPlans((prev) => [...prev, newPlan]);
+    logAudit('Create', 'Plan', `Created plan "${newPlan.name}" (₹${newPlan.price})`);
     return newPlan;
   };
 
@@ -57,10 +74,13 @@ export function GymProvider({ children }) {
           : p
       )
     );
+    logAudit('Update', 'Plan', `Updated plan "${planData.name.trim()}"`);
   };
 
   const deletePlan = (id) => {
+    const target = plans.find((p) => p.id === id);
     setPlans((prev) => prev.filter((p) => p.id !== id));
+    logAudit('Delete', 'Plan', `Deleted plan "${target?.name || id}"`);
   };
 
   // --- Members CRUD ---
@@ -83,6 +103,7 @@ export function GymProvider({ children }) {
       pendingDue: Number(memberData.pendingDue) || 0,
     };
     setMembers((prev) => [newMember, ...prev]);
+    logAudit('Create', 'Member', `Added member ${newMember.name} (${newMember.memberCode})`);
     return newMember;
   };
 
@@ -103,6 +124,7 @@ export function GymProvider({ children }) {
           : m
       )
     );
+    logAudit('Update', 'Member', `Updated member ${memberData.name.trim()}`);
   };
 
   const updateMemberProfile = (id, patch) => {
@@ -151,6 +173,8 @@ export function GymProvider({ children }) {
   };
 
   const deleteMember = (id) => {
+    const target = members.find((m) => m.id === id);
+    const attendanceRecords = attendance.filter((a) => a.memberId === id);
     setMembers((prev) => prev.filter((m) => m.id !== id));
     setAttendance((prev) => prev.filter((a) => a.memberId !== id));
     setClasses((prev) =>
@@ -158,6 +182,23 @@ export function GymProvider({ children }) {
         ...c,
         bookedMemberIds: c.bookedMemberIds.filter((mid) => mid !== id),
       }))
+    );
+    if (target) {
+      logAudit('Delete', 'Member', `Deleted member ${target.name} (${target.memberCode})`);
+    }
+    return target ? { member: target, attendanceRecords } : null;
+  };
+
+  const restoreMember = (snapshot) => {
+    if (!snapshot?.member) return;
+    setMembers((prev) => [snapshot.member, ...prev]);
+    if (snapshot.attendanceRecords?.length) {
+      setAttendance((prev) => [...snapshot.attendanceRecords, ...prev]);
+    }
+    logAudit(
+      'Restore',
+      'Member',
+      `Restored member ${snapshot.member.name} (${snapshot.member.memberCode})`
     );
   };
 
@@ -281,7 +322,34 @@ export function GymProvider({ children }) {
       })
     );
 
+    logAudit(
+      'Create',
+      'Payment',
+      `Recorded ₹${paidAmount} (${invoiceNo}) for ${targetMember?.name || memberId}`
+    );
     return newPayment;
+  };
+
+  const deletePayment = (id) => {
+    const target = payments.find((p) => p.id === id);
+    if (!target) return null;
+    setPayments((prev) => prev.filter((p) => p.id !== id));
+    logAudit(
+      'Delete',
+      'Payment',
+      `Deleted payment ${target.invoiceNo || target.receiptNo} (₹${target.amount})`
+    );
+    return { payment: target };
+  };
+
+  const restorePayment = (snapshot) => {
+    if (!snapshot?.payment) return;
+    setPayments((prev) => [snapshot.payment, ...prev]);
+    logAudit(
+      'Restore',
+      'Payment',
+      `Restored payment ${snapshot.payment.invoiceNo || snapshot.payment.receiptNo}`
+    );
   };
 
   // --- Expenses ---
@@ -554,6 +622,7 @@ export function GymProvider({ children }) {
         gymSettings,
         enquiries,
         offers,
+        auditLogs,
         addPlan,
         updatePlan,
         deletePlan,
@@ -564,8 +633,11 @@ export function GymProvider({ children }) {
         freezeMembership,
         unfreezeMembership,
         deleteMember,
+        restoreMember,
         checkInMember,
         recordPayment,
+        deletePayment,
+        restorePayment,
         addExpense,
         updateExpense,
         deleteExpense,

@@ -12,6 +12,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
 import { useGym } from '../../context/GymContext';
 import { useToast } from '../../context/ToastContext';
+import { useTranslation } from '../../context/LanguageContext';
 import {
   formatDateDDMMYYYY,
   getDaysRemaining,
@@ -20,12 +21,18 @@ import {
 } from '../../utils/dateUtils';
 import { Avatar } from '../ui/Avatar';
 
-function getGreeting() {
+function getGreetingKey() {
   const hour = new Date().getHours();
-  if (hour < 12) return 'Good morning';
-  if (hour < 17) return 'Good afternoon';
-  return 'Good evening';
+  if (hour < 12) return 'topbar.goodMorning';
+  if (hour < 17) return 'topbar.goodAfternoon';
+  return 'topbar.goodEvening';
 }
+
+const LANGS = [
+  { code: 'en', label: 'EN' },
+  { code: 'hi', label: 'हिं' },
+  { code: 'mr', label: 'म' },
+];
 
 export function TopBar({ onOpenSearch }) {
   const navigate = useNavigate();
@@ -33,6 +40,7 @@ export function TopBar({ onOpenSearch }) {
   const { session, logout } = useAuth();
   const { members } = useGym();
   const { showToast } = useToast();
+  const { lang, setLang, t } = useTranslation();
 
   const [bellOpen, setBellOpen] = useState(false);
   const bellRef = useRef(null);
@@ -71,7 +79,7 @@ export function TopBar({ onOpenSearch }) {
       {/* Greeting + Date */}
       <div className="min-w-0">
         <p className="font-heading truncate text-sm font-semibold text-slate-900 sm:text-base dark:text-white">
-          {getGreeting()},{' '}
+          {t(getGreetingKey())},{' '}
           <span className="text-lime-700 dark:text-[#C6FF3D]">
             {session?.displayName || 'Aj'}
           </span>
@@ -83,6 +91,24 @@ export function TopBar({ onOpenSearch }) {
 
       {/* Right Controls */}
       <div className="flex items-center gap-2 sm:gap-2.5">
+        {/* Language Toggle */}
+        <div className="hidden items-center rounded-xl border border-slate-200/90 bg-slate-100/80 p-0.5 sm:flex dark:border-white/10 dark:bg-white/[0.05]">
+          {LANGS.map((item) => (
+            <button
+              key={item.code}
+              type="button"
+              onClick={() => setLang(item.code)}
+              className={`rounded-lg px-2 py-1 text-[11px] font-semibold transition-colors ${
+                lang === item.code
+                  ? 'bg-[#C6FF3D] text-black'
+                  : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+
         {/* Global Search (Cmd/Ctrl+K) */}
         <button
           type="button"
@@ -91,7 +117,7 @@ export function TopBar({ onOpenSearch }) {
           title="Quick search (Ctrl+K)"
         >
           <Search className="h-4 w-4" strokeWidth={1.5} />
-          <span className="hidden md:inline">Search...</span>
+          <span className="hidden md:inline">{t('topbar.search')}</span>
           <kbd className="hidden rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-500 sm:inline dark:border-white/10 dark:bg-white/10 dark:text-slate-300">
             ⌘K
           </kbd>

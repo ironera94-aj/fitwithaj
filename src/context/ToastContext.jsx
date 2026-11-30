@@ -9,13 +9,23 @@ export function ToastProvider({ children }) {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
-  const showToast = useCallback((message, type = 'success') => {
-    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-    setToasts((prev) => [...prev, { id, message, type }]);
-    setTimeout(() => {
-      setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, 3500);
-  }, []);
+  const showToast = useCallback(
+    (message, type = 'success', options = {}) => {
+      const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      const duration = options.duration ?? 3500;
+      const action = options.action || null;
+
+      setToasts((prev) => [
+        ...prev,
+        { id, message, type, duration, action },
+      ]);
+
+      setTimeout(() => {
+        setToasts((prev) => prev.filter((t) => t.id !== id));
+      }, duration);
+    },
+    []
+  );
 
   return (
     <ToastContext.Provider value={{ toasts, showToast, removeToast }}>

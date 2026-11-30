@@ -31,6 +31,7 @@ import {
 } from 'recharts';
 import { useAuth } from '../context/AuthContext';
 import { useGym } from '../context/GymContext';
+import { useTranslation } from '../context/LanguageContext';
 import {
   formatDateDDMMYYYY,
   getDaysRemaining,
@@ -73,6 +74,7 @@ function CustomChartTooltip({ active, payload, label, valueFormatter }) {
 export function DashboardPage() {
   const { session } = useAuth();
   const { members, plans, attendance, payments, classes, expenses, enquiries, isLoading } = useGym();
+  const { t } = useTranslation();
   const [selectedMetric, setSelectedMetric] = useState(null);
   const today = getTodayISO();
   const isReceptionist = session?.role === 'Receptionist';
@@ -240,7 +242,7 @@ export function DashboardPage() {
   const kpiCards = [
     {
       key: 'totalMembers',
-      label: 'Total Members',
+      label: t('dashboard.totalMembers'),
       value: stats.totalMembers,
       icon: Users,
       trend: '+8% this month',
@@ -249,7 +251,7 @@ export function DashboardPage() {
     },
     {
       key: 'activeMemberships',
-      label: 'Active Plans',
+      label: t('dashboard.activePlans'),
       value: stats.activeMemberships,
       icon: ShieldCheck,
       trend: `${Math.round((stats.activeMemberships / Math.max(1, stats.totalMembers)) * 100)}% retention`,
@@ -258,7 +260,7 @@ export function DashboardPage() {
     },
     {
       key: 'expiringSoon',
-      label: 'Expiring in 7d',
+      label: t('dashboard.expiring7d'),
       value: stats.expiringSoonList.length,
       icon: AlertTriangle,
       trend: 'Action needed',
@@ -268,7 +270,7 @@ export function DashboardPage() {
     },
     {
       key: 'todaysCheckIns',
-      label: "Today's Check-Ins",
+      label: t('dashboard.todaysCheckIns'),
       value: stats.todaysCheckIns,
       icon: ClipboardCheck,
       trend: '+12% vs avg',
@@ -277,7 +279,7 @@ export function DashboardPage() {
     },
     {
       key: 'monthRevenue',
-      label: 'Month Revenue',
+      label: t('dashboard.monthRevenue'),
       value: stats.monthRevenue,
       formatValue: (v) => formatINR(v),
       icon: IndianRupee,
@@ -290,7 +292,7 @@ export function DashboardPage() {
       : [
           {
             key: 'netProfit',
-            label: 'Net Profit (Month)',
+            label: t('dashboard.netProfit'),
             value: stats.netProfit,
             formatValue: (v) => formatINR(v),
             icon: TrendingUp,
@@ -320,13 +322,13 @@ export function DashboardPage() {
   return (
     <div className="space-y-8">
       <PageHeader
-        title="Performance Overview"
-        subtitle="Live gym telemetry, revenue trends, and member retention."
+        title={t('dashboard.title')}
+        subtitle={t('dashboard.subtitle')}
         actions={
           <Link to="/attendance">
             <Button size="md">
               <ClipboardCheck className="h-4 w-4" strokeWidth={1.5} />
-              Quick Check-In
+              {t('dashboard.quickCheckIn')}
             </Button>
           </Link>
         }

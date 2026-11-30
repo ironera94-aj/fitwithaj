@@ -11,29 +11,36 @@ import {
   RefreshCw,
   MessageSquarePlus,
   Tag,
+  BarChart3,
   Wallet,
+  ShieldCheck,
   Settings,
+  KeyRound,
   LogOut,
   RotateCcw,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useGym } from '../../context/GymContext';
 import { useToast } from '../../context/ToastContext';
+import { useTranslation } from '../../context/LanguageContext';
 import { FitWithAjLogo } from '../ui/FitWithAjLogo';
 import { Avatar } from '../ui/Avatar';
 
 const NAV_ITEMS = [
-  { to: '/', label: 'Dashboard', shortLabel: 'Home', icon: LayoutDashboard, end: true },
-  { to: '/members', label: 'Members', shortLabel: 'Members', icon: Users },
-  { to: '/plans', label: 'Membership Plans', shortLabel: 'Plans', icon: CreditCard },
-  { to: '/attendance', label: 'Attendance', shortLabel: 'Check-In', icon: ClipboardCheck },
-  { to: '/payments', label: 'Payments', shortLabel: 'Pay', icon: IndianRupee },
-  { to: '/renewals', label: 'Renewal Center', shortLabel: 'Renewals', icon: RefreshCw },
-  { to: '/enquiries', label: 'Enquiries & Leads', shortLabel: 'Leads', icon: MessageSquarePlus },
-  { to: '/offers', label: 'Offers & Coupons', shortLabel: 'Offers', icon: Tag },
-  { to: '/expenses', label: 'Expenses', shortLabel: 'Expenses', icon: Wallet, adminOnly: true },
-  { to: '/trainers-classes', label: 'Trainers & Classes', shortLabel: 'Classes', icon: Dumbbell },
-  { to: '/settings', label: 'Settings & Backup', shortLabel: 'Settings', icon: Settings },
+  { to: '/', labelKey: 'nav.dashboard', shortKey: 'shortNav.dashboard', icon: LayoutDashboard, end: true },
+  { to: '/members', labelKey: 'nav.members', shortKey: 'shortNav.members', icon: Users },
+  { to: '/plans', labelKey: 'nav.plans', shortKey: 'shortNav.plans', icon: CreditCard },
+  { to: '/attendance', labelKey: 'nav.attendance', shortKey: 'shortNav.attendance', icon: ClipboardCheck },
+  { to: '/payments', labelKey: 'nav.payments', shortKey: 'shortNav.payments', icon: IndianRupee },
+  { to: '/renewals', labelKey: 'nav.renewals', shortKey: 'shortNav.renewals', icon: RefreshCw },
+  { to: '/enquiries', labelKey: 'nav.enquiries', shortKey: 'shortNav.enquiries', icon: MessageSquarePlus },
+  { to: '/offers', labelKey: 'nav.offers', shortKey: 'shortNav.offers', icon: Tag },
+  { to: '/reports', labelKey: 'nav.reports', shortKey: 'shortNav.reports', icon: BarChart3 },
+  { to: '/expenses', labelKey: 'nav.expenses', shortKey: 'shortNav.expenses', icon: Wallet, adminOnly: true },
+  { to: '/trainers-classes', labelKey: 'nav.trainersClasses', shortKey: 'shortNav.trainersClasses', icon: Dumbbell },
+  { to: '/audit-log', labelKey: 'nav.auditLog', shortKey: 'shortNav.auditLog', icon: ShieldCheck, adminOnly: true },
+  { to: '/settings', labelKey: 'nav.settings', shortKey: 'shortNav.settings', icon: Settings },
+  { to: '/change-password', labelKey: 'nav.changePassword', shortKey: 'shortNav.settings', icon: KeyRound },
 ];
 
 export function Sidebar() {
@@ -41,6 +48,7 @@ export function Sidebar() {
   const { session, logout } = useAuth();
   const { resetDemoData } = useGym();
   const { showToast } = useToast();
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   const visibleNavItems = NAV_ITEMS.filter(
@@ -86,7 +94,9 @@ export function Sidebar() {
 
         {/* Navigation Links */}
         <nav className="flex-1 space-y-1.5 overflow-y-auto px-3 py-5">
-          {visibleNavItems.map(({ to, label, icon: Icon, end }) => (
+          {visibleNavItems.map(({ to, labelKey, icon: Icon, end }) => {
+            const label = t(labelKey);
+            return (
             <NavLink
               key={to}
               to={to}
@@ -123,7 +133,8 @@ export function Sidebar() {
                 </>
               )}
             </NavLink>
-          ))}
+          );
+          })}
         </nav>
 
         {/* Bottom Demo Reset & User Profile Card */}
@@ -178,8 +189,8 @@ export function Sidebar() {
       </motion.aside>
 
       {/* Mobile Bottom Tab Bar */}
-      <nav className="no-print fixed right-0 bottom-0 left-0 z-40 flex items-center justify-around border-t border-slate-200/80 bg-white/90 px-1 py-1.5 backdrop-blur-xl lg:hidden dark:border-white/10 dark:bg-[#0E0E14]/95">
-        {visibleNavItems.map(({ to, shortLabel, icon: Icon, end }) => (
+      <nav className="no-print fixed right-0 bottom-0 left-0 z-40 flex items-center justify-around overflow-x-auto border-t border-slate-200/80 bg-white/90 px-1 py-1.5 backdrop-blur-xl lg:hidden dark:border-white/10 dark:bg-[#0E0E14]/95">
+        {visibleNavItems.slice(0, 6).map(({ to, shortKey, icon: Icon, end }) => (
           <NavLink
             key={to}
             to={to}
@@ -193,7 +204,7 @@ export function Sidebar() {
             }
           >
             <Icon className="h-5 w-5" strokeWidth={1.5} />
-            <span>{shortLabel}</span>
+            <span>{t(shortKey)}</span>
           </NavLink>
         ))}
       </nav>

@@ -8,6 +8,7 @@ import {
   Receipt,
   CreditCard,
   FileText,
+  Trash2,
 } from 'lucide-react';
 import { useGym } from '../context/GymContext';
 import { useToast } from '../context/ToastContext';
@@ -38,6 +39,8 @@ export function PaymentsPage() {
     payments,
     isLoading,
     recordPayment,
+    deletePayment,
+    restorePayment,
     validateOffer,
     incrementOfferUsage,
   } = useGym();
@@ -230,6 +233,27 @@ export function PaymentsPage() {
     setModalOpen(false);
   };
 
+  const handleSoftDeletePayment = (payment) => {
+    const snapshot = deletePayment(payment.id);
+    if (!snapshot) return;
+    showToast(
+      `Deleted payment ${payment.invoiceNo || payment.receiptNo}.`,
+      'info',
+      {
+        duration: 6000,
+        action: {
+          label: 'Undo',
+          onClick: () => {
+            restorePayment(snapshot);
+            showToast(
+              `Restored payment ${payment.invoiceNo || payment.receiptNo}.`
+            );
+          },
+        },
+      }
+    );
+  };
+
   const columns = [
     {
       key: 'receiptNo',
@@ -321,6 +345,14 @@ export function PaymentsPage() {
           >
             <Printer className="h-3.5 w-3.5" strokeWidth={1.5} />
           </Button>
+          <button
+            type="button"
+            onClick={() => handleSoftDeletePayment(p)}
+            className="rounded-xl p-1.5 text-slate-400 transition-colors hover:bg-rose-500/15 hover:text-rose-500"
+            title="Delete payment"
+          >
+            <Trash2 className="h-4 w-4" strokeWidth={1.5} />
+          </button>
         </div>
       ),
     },

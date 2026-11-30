@@ -27,7 +27,6 @@ import { Avatar } from '../components/ui/Avatar';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { DataTable } from '../components/ui/DataTable';
 import { Modal } from '../components/ui/Modal';
-import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { FloatingInput, FloatingSelect } from '../components/ui/FloatingField';
 import { EmptyState } from '../components/ui/EmptyState';
 import { LoadingSkeleton } from '../components/ui/LoadingSkeleton';
@@ -42,6 +41,7 @@ export function MembersPage() {
     updateEnquiry,
     freezeMembership,
     deleteMember,
+    restoreMember,
   } = useGym();
   const { showToast } = useToast();
   const location = useLocation();
@@ -55,7 +55,6 @@ export function MembersPage() {
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editingMember, setEditingMember] = useState(null);
-  const [deleteTarget, setDeleteTarget] = useState(null);
   const [freezeTarget, setFreezeTarget] = useState(null);
   const [freezeDays, setFreezeDays] = useState('7');
 
@@ -205,11 +204,19 @@ export function MembersPage() {
     setModalOpen(false);
   };
 
-  const handleConfirmDelete = () => {
-    if (!deleteTarget) return;
-    deleteMember(deleteTarget.id);
-    showToast(`Removed member "${deleteTarget.name}".`, 'info');
-    setDeleteTarget(null);
+  const handleSoftDelete = (member) => {
+    const snapshot = deleteMember(member.id);
+    if (!snapshot) return;
+    showToast(`Removed member "${member.name}".`, 'info', {
+      duration: 6000,
+      action: {
+        label: 'Undo',
+        onClick: () => {
+          restoreMember(snapshot);
+          showToast(`Restored member "${member.name}".`);
+        },
+      },
+    });
   };
 
   const handleExportCSV = () => {
@@ -334,7 +341,7 @@ export function MembersPage() {
           </button>
           <button
             type="button"
-            onClick={() => setDeleteTarget(m)}
+            onClick={() => handleSoftDelete(m)}
             className="rounded-xl p-1.5 text-slate-400 transition-colors hover:bg-rose-500/15 hover:text-rose-500"
             title="Delete member"
           >
@@ -454,7 +461,7 @@ export function MembersPage() {
                   </Button>
                   <button
                     type="button"
-                    onClick={() => setDeleteTarget(m)}
+                    onClick={() => handleSoftDelete(m)}
                     className="rounded-xl p-1.5 text-rose-500 hover:bg-rose-500/15"
                     aria-label="Delete member"
                   >
@@ -575,18 +582,6 @@ export function MembersPage() {
           </div>
         </form>
       </Modal>
-
-      <ConfirmDialog
-        isOpen={Boolean(deleteTarget)}
-        onClose={() => setDeleteTarget(null)}
-        onConfirm={handleConfirmDelete}
-        title="Delete Member"
-        message={
-          deleteTarget
-            ? `Are you sure you want to delete ${deleteTarget.name} (${deleteTarget.memberCode})? Their attendance records and class bookings will also be removed.`
-            : ''
-        }
-      />
 
       {/* Freeze Membership Modal */}
       <Modal
