@@ -36,7 +36,7 @@ const LANGS = [
 
 export function TopBar({ onOpenSearch }) {
   const navigate = useNavigate();
-  const { theme, toggleTheme } = useTheme();
+  const { activeTheme, toggleTheme } = useTheme();
   const { session, logout } = useAuth();
   const { members } = useGym();
   const { showToast } = useToast();
@@ -75,16 +75,16 @@ export function TopBar({ onOpenSearch }) {
   };
 
   return (
-    <header className="no-print sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-slate-200/80 bg-white/75 px-4 backdrop-blur-xl sm:px-6 lg:px-8 dark:border-white/10 dark:bg-[#0A0A0F]/80">
+    <header className="no-print safe-area-top sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-[var(--border)] bg-[var(--surface-solid)] px-4 sm:px-6 lg:px-8">
       {/* Greeting + Date */}
       <div className="min-w-0">
-        <p className="font-heading truncate text-sm font-semibold text-slate-900 sm:text-base dark:text-white">
+        <p className="theme-display truncate text-sm font-semibold text-[var(--text)] sm:text-base">
           {t(getGreetingKey())},{' '}
-          <span className="text-lime-700 dark:text-[#C6FF3D]">
+          <span className="text-[var(--accent)]">
             {session?.displayName || 'Aj'}
           </span>
         </p>
-        <p className="text-[11px] font-medium text-slate-500 tabular-nums dark:text-slate-400">
+        <p className="text-[11px] font-medium text-[var(--text-muted)] tabular-nums">
           {todayFormatted} · {session?.role || 'Admin'}
         </p>
       </div>
@@ -92,7 +92,7 @@ export function TopBar({ onOpenSearch }) {
       {/* Right Controls */}
       <div className="flex items-center gap-2 sm:gap-2.5">
         {/* Language Toggle */}
-        <div className="hidden items-center rounded-xl border border-slate-200/90 bg-slate-100/80 p-0.5 sm:flex dark:border-white/10 dark:bg-white/[0.05]">
+        <div className="hidden items-center rounded-xl border border-[var(--border)] bg-[var(--surface)] p-0.5 sm:flex">
           {LANGS.map((item) => (
             <button
               key={item.code}
@@ -100,8 +100,8 @@ export function TopBar({ onOpenSearch }) {
               onClick={() => setLang(item.code)}
               className={`rounded-lg px-2 py-1 text-[11px] font-semibold transition-colors ${
                 lang === item.code
-                  ? 'bg-[#C6FF3D] text-black'
-                  : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                  ? 'bg-[var(--accent)] text-[var(--accent-contrast)]'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text)]'
               }`}
             >
               {item.label}
@@ -113,12 +113,12 @@ export function TopBar({ onOpenSearch }) {
         <button
           type="button"
           onClick={onOpenSearch}
-          className="inline-flex h-9 items-center gap-2 rounded-xl border border-slate-200/90 bg-slate-100/80 px-3 text-xs font-medium text-slate-500 transition-colors hover:border-lime-500/40 hover:text-slate-900 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-400 dark:hover:border-[#C6FF3D]/40 dark:hover:text-white"
+          className="inline-flex h-9 items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--text-muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--text)]"
           title="Quick search (Ctrl+K)"
         >
           <Search className="h-4 w-4" strokeWidth={1.5} />
           <span className="hidden md:inline">{t('topbar.search')}</span>
-          <kbd className="hidden rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-500 sm:inline dark:border-white/10 dark:bg-white/10 dark:text-slate-300">
+          <kbd className="hidden rounded-md border border-[var(--border)] bg-[var(--surface-solid)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--text-muted)] sm:inline">
             ⌘K
           </kbd>
         </button>
@@ -128,30 +128,30 @@ export function TopBar({ onOpenSearch }) {
           <button
             type="button"
             onClick={() => setBellOpen((o) => !o)}
-            className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/90 bg-white/80 text-slate-600 transition-colors hover:bg-slate-100 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-300 dark:hover:bg-white/10"
+            className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] transition-colors hover:bg-[var(--row-hover)]"
             aria-label="Expiring membership notifications"
           >
             <Bell className="h-4.5 w-4.5" strokeWidth={1.5} />
             {expiringMembers.length > 0 && (
-              <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#FF6B2C] px-1 text-[10px] font-bold text-white tabular-nums">
+              <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-500 px-1 text-[10px] font-bold text-black tabular-nums">
                 {expiringMembers.length}
               </span>
             )}
           </button>
 
           {bellOpen && (
-            <div className="absolute right-0 mt-2 w-72 overflow-hidden rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-2xl backdrop-blur-xl dark:border-white/15 dark:bg-[#14141C]/95 dark:shadow-black/70">
+            <div className="theme-card absolute right-0 mt-2 w-72 overflow-hidden rounded-2xl p-3 shadow-2xl">
               <div className="mb-2 flex items-center justify-between px-1">
-                <span className="text-xs font-semibold text-slate-900 dark:text-white">
+                <span className="text-xs font-semibold text-[var(--text)]">
                   Expiring Within 7 Days
                 </span>
-                <span className="rounded-full bg-[#FF6B2C]/15 px-2 py-0.5 text-[10px] font-bold text-[#FF6B2C]">
+                <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-600 dark:text-amber-300">
                   {expiringMembers.length}
                 </span>
               </div>
 
               {expiringMembers.length === 0 ? (
-                <p className="px-2 py-4 text-center text-xs text-slate-500 dark:text-slate-400">
+                <p className="px-2 py-4 text-center text-xs text-[var(--text-muted)]">
                   All memberships are in good standing.
                 </p>
               ) : (
@@ -164,20 +164,20 @@ export function TopBar({ onOpenSearch }) {
                         setBellOpen(false);
                         navigate('/members');
                       }}
-                      className="flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-slate-100 dark:hover:bg-white/[0.06]"
+                      className="flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-[var(--row-hover)]"
                     >
                       <div className="flex items-center gap-2">
-                        <Avatar name={m.name} size="sm" tone="orange" />
+                        <Avatar name={m.name} src={m.photoBase64} size="sm" tone="orange" />
                         <div>
-                          <p className="text-xs font-semibold text-slate-900 dark:text-white">
+                          <p className="text-xs font-semibold text-[var(--text)]">
                             {m.name}
                           </p>
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                          <p className="text-[11px] text-[var(--text-muted)]">
                             Expires {formatDateDDMMYYYY(m.expiryDate)}
                           </p>
                         </div>
                       </div>
-                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-600 dark:text-[#FF6B2C]">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-600 dark:text-amber-400">
                         <AlertTriangle className="h-3 w-3" strokeWidth={1.5} />
                         {m.daysLeft}d
                       </span>
@@ -193,14 +193,14 @@ export function TopBar({ onOpenSearch }) {
         <button
           type="button"
           onClick={toggleTheme}
-          className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/90 bg-white/80 text-slate-600 transition-colors hover:bg-slate-100 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-300 dark:hover:bg-white/10"
+          className="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--accent)] transition-colors hover:bg-[var(--row-hover)]"
           aria-label="Toggle color theme"
           title={
-            theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
+            activeTheme.isDark ? 'Switch to light mode' : 'Switch to dark mode'
           }
         >
-          {theme === 'dark' ? (
-            <Sun className="h-4.5 w-4.5 text-[#C6FF3D]" strokeWidth={1.5} />
+          {activeTheme.isDark ? (
+            <Sun className="h-4.5 w-4.5" strokeWidth={1.5} />
           ) : (
             <Moon className="h-4.5 w-4.5" strokeWidth={1.5} />
           )}
@@ -210,7 +210,7 @@ export function TopBar({ onOpenSearch }) {
         <button
           type="button"
           onClick={handleLogout}
-          className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white/80 px-2.5 text-xs font-medium text-slate-600 transition-colors hover:border-rose-400/50 hover:text-rose-600 lg:hidden dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-300 dark:hover:text-rose-400"
+          className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-2.5 text-xs font-medium text-[var(--text-muted)] transition-colors hover:text-rose-500 lg:hidden"
           title="Logout"
           aria-label="Logout"
         >

@@ -15,9 +15,7 @@ import { useToast } from '../context/ToastContext';
 import { formatDateDDMMYYYY } from '../utils/dateUtils';
 import { formatINR } from '../utils/formatters';
 import { PageHeader } from '../components/ui/PageHeader';
-import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
-import { Badge } from '../components/ui/Badge';
 import { EmptyState } from '../components/ui/EmptyState';
 
 export function InvoicePage() {
@@ -212,82 +210,92 @@ export function InvoicePage() {
         />
       </div>
 
-      {/* Printable Invoice Card */}
-      <Card className="mx-auto max-w-3xl p-8" gradientBorder>
-        <div className="flex flex-col justify-between gap-4 border-b border-slate-200/80 pb-6 sm:flex-row dark:border-white/10">
+      {/* Printable Invoice Card — stays clean white with theme accent for gym name & divider */}
+      <div className="mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white p-8 text-slate-900 shadow-lg">
+        <div
+          className="flex flex-col justify-between gap-4 border-b-2 pb-6 sm:flex-row"
+          style={{ borderColor: 'var(--accent)' }}
+        >
           <div>
-            <h2 className="font-heading text-2xl font-bold text-slate-900 dark:text-white">
+            <h2
+              className="theme-display text-2xl font-bold"
+              style={{ color: 'var(--accent)' }}
+            >
               {gymSettings.gymName || 'FitWithAj'}
             </h2>
-            <p className="mt-1 max-w-xs text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+            <p className="mt-1 max-w-xs text-xs leading-relaxed text-slate-600">
               {gymSettings.address}
             </p>
-            <p className="mt-1 text-xs font-medium text-slate-600 tabular-nums dark:text-slate-300">
+            <p className="mt-1 text-xs font-medium text-slate-700 tabular-nums">
               Phone: {gymSettings.phone}
             </p>
           </div>
 
           <div className="sm:text-right">
-            <Badge tone="lime">{invoiceNo}</Badge>
-            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+            <span className="inline-flex items-center rounded-full border border-slate-300 bg-slate-100 px-3 py-1 font-mono text-xs font-bold text-slate-900">
+              {invoiceNo}
+            </span>
+            <p className="mt-2 text-xs text-slate-600">
               Invoice Date:{' '}
-              <strong className="tabular-nums text-slate-800 dark:text-slate-200">
+              <strong className="tabular-nums text-slate-900">
                 {formatDateDDMMYYYY(payment.date)}
               </strong>
             </p>
-            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-0.5 text-xs text-slate-500">
               Ref: {payment.receiptNo}
             </p>
           </div>
         </div>
 
         {/* Member Info */}
-        <div className="grid grid-cols-1 gap-4 border-b border-slate-200/80 py-6 sm:grid-cols-2 dark:border-white/10">
+        <div className="grid grid-cols-1 gap-4 border-b border-slate-200 py-6 sm:grid-cols-2">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
               Billed To
             </p>
-            <p className="mt-1 font-semibold text-slate-900 dark:text-white">
+            <p className="mt-1 font-semibold text-slate-900">
               {member?.name || 'Deleted Member'}
             </p>
-            <p className="text-xs text-slate-500 tabular-nums dark:text-slate-400">
+            <p className="text-xs text-slate-600 tabular-nums">
               {member?.memberCode || '—'} · {member?.phone || '—'}
             </p>
           </div>
           <div className="sm:text-right">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
               Payment Mode
             </p>
             <div className="mt-1">
-              <Badge>{payment.mode}</Badge>
+              <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-800">
+                {payment.mode}
+              </span>
             </div>
           </div>
         </div>
 
         {/* Line Items */}
         <div className="py-6">
-          <div className="overflow-hidden rounded-xl border border-slate-200/80 dark:border-white/10">
+          <div className="overflow-hidden rounded-xl border border-slate-200">
             <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:bg-white/[0.04] dark:text-slate-400">
+              <thead className="bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-600">
                 <tr>
                   <th className="px-4 py-3">Description</th>
                   <th className="px-4 py-3 text-right">Amount</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200/70 dark:divide-white/[0.06]">
+              <tbody className="divide-y divide-slate-200">
                 <tr>
                   <td className="px-4 py-3.5">
-                    <p className="font-medium text-slate-900 dark:text-white">
+                    <p className="font-medium text-slate-900">
                       {payment.type}
                       {plan ? ` — ${plan.name} (${plan.durationDays} days)` : ''}
                     </p>
                     {payment.notes && (
-                      <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                      <p className="mt-0.5 text-xs text-slate-500">
                         {payment.notes}
                       </p>
                     )}
                   </td>
-                  <td className="px-4 py-3.5 text-right font-semibold tabular-nums text-slate-900 dark:text-white">
+                  <td className="px-4 py-3.5 text-right font-semibold tabular-nums text-slate-900">
                     {formatINR(payment.amount)}
                   </td>
                 </tr>
@@ -298,25 +306,25 @@ export function InvoicePage() {
           {/* Totals + UPI QR */}
           <div className="mt-6 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
             {upiUri ? (
-              <div className="flex items-center gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 dark:border-white/15 dark:bg-white/[0.04]">
-                <div className="rounded-xl bg-white p-2">
+              <div className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <div className="rounded-xl bg-white p-2 shadow-xs">
                   <QRCodeSVG value={upiUri} size={96} level="M" />
                 </div>
                 <div className="text-xs">
-                  <p className="flex items-center gap-1.5 font-semibold text-slate-900 dark:text-white">
-                    <QrCode className="h-4 w-4 text-lime-600 dark:text-[#C6FF3D]" strokeWidth={1.5} />
+                  <p className="flex items-center gap-1.5 font-semibold text-slate-900">
+                    <QrCode className="h-4 w-4 text-slate-700" strokeWidth={1.5} />
                     Scan to Pay Balance
                   </p>
-                  <p className="mt-1 text-slate-500 dark:text-slate-400">
-                    UPI: <strong className="text-slate-700 dark:text-slate-200">{gymSettings.upiId}</strong>
+                  <p className="mt-1 text-slate-600">
+                    UPI: <strong className="text-slate-900">{gymSettings.upiId}</strong>
                   </p>
-                  <p className="mt-0.5 font-semibold tabular-nums text-[#FF6B2C]">
+                  <p className="mt-0.5 font-semibold tabular-nums text-amber-700">
                     Due: {formatINR(balanceDue)}
                   </p>
                 </div>
               </div>
             ) : (
-              <div className="inline-flex items-center gap-2 rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-3.5 py-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+              <div className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-800">
                 <CheckCircle2 className="h-4 w-4" strokeWidth={1.5} />
                 {balanceDue === 0
                   ? 'Paid in Full — Zero Balance Due'
@@ -326,22 +334,20 @@ export function InvoicePage() {
 
             <div className="w-full space-y-2 sm:w-64">
               <div className="flex justify-between text-sm">
-                <span className="text-slate-500 dark:text-slate-400">
+                <span className="text-slate-600">
                   Amount Paid
                 </span>
-                <span className="font-semibold tabular-nums text-lime-700 dark:text-[#C6FF3D]">
+                <span className="font-semibold tabular-nums text-slate-900">
                   {formatINR(payment.amount)}
                 </span>
               </div>
-              <div className="flex justify-between border-t border-slate-200/80 pt-2 text-base font-bold dark:border-white/10">
-                <span className="text-slate-900 dark:text-white">
+              <div className="flex justify-between border-t border-slate-200 pt-2 text-base font-bold">
+                <span className="text-slate-900">
                   Balance Due
                 </span>
                 <span
                   className={`tabular-nums ${
-                    balanceDue > 0
-                      ? 'text-[#FF6B2C]'
-                      : 'text-emerald-600 dark:text-emerald-400'
+                    balanceDue > 0 ? 'text-amber-700' : 'text-emerald-700'
                   }`}
                 >
                   {formatINR(balanceDue)}
@@ -353,11 +359,11 @@ export function InvoicePage() {
 
         {/* Footer */}
         {gymSettings.invoiceFooter && (
-          <p className="mt-6 border-t border-slate-200/80 pt-4 text-center text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
+          <p className="mt-6 border-t border-slate-200 pt-4 text-center text-xs text-slate-500">
             {gymSettings.invoiceFooter}
           </p>
         )}
-      </Card>
+      </div>
     </div>
   );
 }

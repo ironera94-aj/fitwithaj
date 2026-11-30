@@ -31,6 +31,7 @@ import {
 } from 'recharts';
 import { useAuth } from '../context/AuthContext';
 import { useGym } from '../context/GymContext';
+import { useTheme } from '../context/ThemeContext';
 import { useTranslation } from '../context/LanguageContext';
 import {
   formatDateDDMMYYYY,
@@ -60,11 +61,11 @@ function CustomChartTooltip({ active, payload, label, valueFormatter }) {
   if (!active || !payload?.length) return null;
   const item = payload[0];
   return (
-    <div className="rounded-xl border border-white/15 bg-[#12121A]/95 px-3 py-2 text-xs text-white shadow-xl backdrop-blur-xl">
-      <p className="font-medium text-slate-400">
+    <div className="theme-card rounded-xl px-3 py-2 text-xs text-[var(--text)] shadow-xl">
+      <p className="font-medium text-[var(--text-muted)]">
         {item?.payload?.fullDate || label}
       </p>
-      <p className="mt-0.5 font-semibold text-[#C6FF3D] tabular-nums">
+      <p className="mt-0.5 font-semibold text-[var(--accent)] tabular-nums">
         {valueFormatter ? valueFormatter(item.value) : item.value}
       </p>
     </div>
@@ -73,6 +74,7 @@ function CustomChartTooltip({ active, payload, label, valueFormatter }) {
 
 export function DashboardPage() {
   const { session } = useAuth();
+  const { activeTheme } = useTheme();
   const { members, plans, attendance, payments, classes, expenses, enquiries, isLoading } = useGym();
   const { t } = useTranslation();
   const [selectedMetric, setSelectedMetric] = useState(null);
@@ -568,9 +570,9 @@ export function DashboardPage() {
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={revenueChartData} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
                 <defs>
-                  <linearGradient id="limeRevenueGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#C6FF3D" stopOpacity={0.38} />
-                    <stop offset="95%" stopColor="#C6FF3D" stopOpacity={0} />
+                  <linearGradient id="themeRevenueGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor={activeTheme.accent} stopOpacity={0.28} />
+                    <stop offset="95%" stopColor={activeTheme.accent} stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <XAxis dataKey="day" tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
@@ -579,9 +581,9 @@ export function DashboardPage() {
                 <Area
                   type="monotone"
                   dataKey="revenue"
-                  stroke="#C6FF3D"
-                  strokeWidth={2.4}
-                  fill="url(#limeRevenueGrad)"
+                  stroke={activeTheme.accent}
+                  strokeWidth={2}
+                  fill="url(#themeRevenueGrad)"
                 />
               </AreaChart>
             </ResponsiveContainer>
@@ -606,10 +608,10 @@ export function DashboardPage() {
                 <XAxis dataKey="day" tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
                 <Tooltip
-                  cursor={{ fill: 'rgba(198, 255, 61, 0.08)' }}
+                  cursor={{ fill: 'var(--accent-soft)' }}
                   content={<CustomChartTooltip valueFormatter={(v) => `${v} check-ins`} />}
                 />
-                <Bar dataKey="checkIns" fill="#C6FF3D" radius={[8, 8, 4, 4]} maxBarSize={38} />
+                <Bar dataKey="checkIns" fill={activeTheme.accent} radius={[8, 8, 4, 4]} maxBarSize={38} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -641,19 +643,19 @@ export function DashboardPage() {
                 <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
                 <Tooltip
-                  cursor={{ fill: 'rgba(198, 255, 61, 0.06)' }}
+                  cursor={{ fill: 'var(--accent-soft)' }}
                   formatter={(value) => formatINR(value)}
                   contentStyle={{
                     borderRadius: '12px',
-                    border: '1px solid rgba(255,255,255,0.15)',
-                    backgroundColor: '#12121A',
-                    color: '#fff',
+                    border: '1px solid var(--border)',
+                    backgroundColor: 'var(--surface-solid)',
+                    color: 'var(--text)',
                     fontSize: '12px',
                   }}
                 />
                 <Legend wrapperStyle={{ fontSize: '12px' }} />
-                <Bar dataKey="Revenue" fill="#C6FF3D" radius={[6, 6, 0, 0]} maxBarSize={36} />
-                <Bar dataKey="Expenses" fill="#FF6B2C" radius={[6, 6, 0, 0]} maxBarSize={36} />
+                <Bar dataKey="Revenue" fill={activeTheme.accent} radius={[6, 6, 0, 0]} maxBarSize={36} />
+                <Bar dataKey="Expenses" fill={activeTheme.secondary || '#FF6B2C'} radius={[6, 6, 0, 0]} maxBarSize={36} />
               </BarChart>
             </ResponsiveContainer>
           </div>

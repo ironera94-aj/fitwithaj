@@ -24,6 +24,7 @@ import {
   Download,
   Activity,
   Plus,
+  Crown,
 } from 'lucide-react';
 import { useGym } from '../context/GymContext';
 import { useToast } from '../context/ToastContext';
@@ -154,6 +155,8 @@ export function MemberProfilePage() {
   }
 
   const plan = plans.find((p) => p.id === member.planId);
+  const isYearlyPremium =
+    plan?.name?.toLowerCase().includes('year') || (plan?.durationDays || 0) >= 365;
   const status = getMemberEffectiveStatus(member, today);
   const daysLeft = Math.max(0, getDaysRemaining(member.expiryDate, today));
   const totalDays = Math.max(1, plan?.durationDays || 30);
@@ -354,7 +357,21 @@ export function MemberProfilePage() {
                 name={member.name}
                 src={member.photoBase64}
                 size="xl"
+                className={
+                  isYearlyPremium
+                    ? 'ring-2 ring-[var(--accent)] ring-offset-2 ring-offset-[var(--surface-solid)]'
+                    : ''
+                }
               />
+              {isYearlyPremium && (
+                <span
+                  className="absolute -top-2 -left-1 flex h-6 w-6 items-center justify-center rounded-full shadow-md"
+                  style={{ background: 'var(--accent-gradient)', color: 'var(--accent-contrast)' }}
+                  title="Premium Yearly Member"
+                >
+                  <Crown className="h-3.5 w-3.5" strokeWidth={1.75} />
+                </span>
+              )}
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
@@ -374,7 +391,15 @@ export function MemberProfilePage() {
             </div>
 
             <div className="min-w-0">
-              <StatusBadge status={status} />
+              <div className="flex flex-wrap items-center gap-1.5">
+                <StatusBadge status={status} />
+                {isYearlyPremium && (
+                  <Badge tone="lime">
+                    <Crown className="h-3 w-3" strokeWidth={1.5} />
+                    Premium member
+                  </Badge>
+                )}
+              </div>
               {status === 'Frozen' && member.frozenUntil && (
                 <p className="mt-1 text-xs font-medium text-sky-400">
                   Frozen until {formatDateDDMMYYYY(member.frozenUntil)}

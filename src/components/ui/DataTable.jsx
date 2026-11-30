@@ -24,35 +24,35 @@ export const DataTable = memo(function DataTable({
 
   return (
     <div className="space-y-4">
-      {/* Desktop Table */}
-      <div className="hidden overflow-hidden rounded-2xl border border-slate-200/80 bg-white/85 shadow-lg shadow-slate-900/5 backdrop-blur-xl md:block dark:border-white/10 dark:bg-white/[0.04] dark:shadow-black/40">
+      {/* Desktop Table — zebra-free, hairline dividers, generous row height */}
+      <div className="theme-card hidden overflow-hidden rounded-2xl md:block">
         <div className="max-h-[600px] overflow-auto">
           <table className="w-full text-left text-sm">
-            <thead className="sticky top-0 z-10 border-b border-slate-200/80 bg-slate-50/95 text-[11px] font-semibold uppercase tracking-wider text-slate-500 backdrop-blur-md dark:border-white/10 dark:bg-[#12121A]/95 dark:text-slate-400">
+            <thead className="sticky top-0 z-10 border-b border-[var(--border)] bg-[var(--surface-solid)] text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
               <tr>
                 {columns.map((col) => (
                   <th
                     key={col.key}
-                    className={`px-5 py-3.5 ${col.headerClassName || ''}`}
+                    className={`px-5 py-4 ${col.headerClassName || ''}`}
                   >
                     {col.header}
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200/60 dark:divide-white/[0.06]">
+            <tbody className="divide-y divide-[var(--border)]">
               {paginatedData.map((row) => (
                 <tr
                   key={rowKey(row)}
                   onClick={onRowClick ? () => onRowClick(row) : undefined}
-                  className={`group transition-colors hover:bg-slate-100/70 dark:hover:bg-white/[0.04] ${
+                  className={`group transition-colors duration-200 hover:bg-[var(--row-hover)] ${
                     onRowClick ? 'cursor-pointer' : ''
                   }`}
                 >
                   {columns.map((col) => (
                     <td
                       key={col.key}
-                      className={`px-5 py-3.5 ${col.cellClassName || ''}`}
+                      className={`px-5 py-4 text-[var(--text)] ${col.cellClassName || ''}`}
                     >
                       {col.render(row)}
                     </td>
@@ -70,20 +70,19 @@ export const DataTable = memo(function DataTable({
           renderMobileCard ? (
             <div key={rowKey(row)}>{renderMobileCard(row)}</div>
           ) : (
-            <div
-              key={rowKey(row)}
-              className="rounded-2xl border border-slate-200/80 bg-white/85 p-4 backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.05]"
-            >
+            <div key={rowKey(row)} className="theme-card rounded-2xl p-4">
               <div className="space-y-2">
                 {columns.map((col) => (
                   <div
                     key={col.key}
                     className="flex items-center justify-between gap-3 text-sm"
                   >
-                    <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                    <span className="text-xs font-medium text-[var(--text-muted)]">
                       {col.header}
                     </span>
-                    <div className="text-right">{col.render(row)}</div>
+                    <div className="text-right text-[var(--text)]">
+                      {col.render(row)}
+                    </div>
                   </div>
                 ))}
               </div>
@@ -94,7 +93,7 @@ export const DataTable = memo(function DataTable({
 
       {/* Pagination */}
       {(totalPages > 1 || data.length > 100) && (
-        <div className="flex flex-wrap items-center justify-between gap-3 px-1 text-xs text-slate-500 dark:text-slate-400">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-1 text-xs text-[var(--text-muted)]">
           <div className="flex items-center gap-3">
             <span className="tabular-nums">
               Showing {(safePage - 1) * pageSize + 1}–
@@ -108,7 +107,7 @@ export const DataTable = memo(function DataTable({
                   setPage(1);
                 }}
                 aria-label="Rows per page"
-                className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs dark:border-white/10 dark:bg-[#16161F] dark:text-slate-200"
+                className="rounded-lg border border-[var(--border)] bg-[var(--surface-solid)] px-2 py-1 text-xs text-[var(--text)]"
               >
                 <option value={10}>10 / page</option>
                 <option value={25}>25 / page</option>
@@ -121,19 +120,19 @@ export const DataTable = memo(function DataTable({
               type="button"
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={safePage <= 1}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white/80 text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-40 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-200 dark:hover:bg-white/10"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] transition-colors hover:bg-[var(--row-hover)] disabled:opacity-40"
               aria-label="Previous page"
             >
               <ChevronLeft className="h-4 w-4" strokeWidth={1.5} />
             </button>
-            <span className="px-2 font-semibold text-slate-700 tabular-nums dark:text-slate-200">
+            <span className="px-2 font-semibold text-[var(--text)] tabular-nums">
               {safePage} / {totalPages}
             </span>
             <button
               type="button"
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               disabled={safePage >= totalPages}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white/80 text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-40 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-200 dark:hover:bg-white/10"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] transition-colors hover:bg-[var(--row-hover)] disabled:opacity-40"
               aria-label="Next page"
             >
               <ChevronRight className="h-4 w-4" strokeWidth={1.5} />

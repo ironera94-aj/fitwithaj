@@ -651,66 +651,72 @@ export function PaymentsPage() {
       >
         {receiptPayment && (
           <div className="space-y-5">
-            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 dark:border-white/10 dark:bg-white/[0.04]">
-              <div className="flex items-center justify-between border-b border-slate-200 pb-3 dark:border-white/10">
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 text-slate-900">
+              <div
+                className="flex items-center justify-between border-b-2 pb-3"
+                style={{ borderColor: 'var(--accent)' }}
+              >
                 <div>
-                  <h4 className="font-heading text-base font-bold text-slate-900 dark:text-white">
+                  <h4
+                    className="theme-display text-base font-bold"
+                    style={{ color: 'var(--accent)' }}
+                  >
                     FitWithAj
                   </h4>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <p className="text-xs text-slate-500">
                     Official Payment Receipt
                   </p>
                 </div>
-                <span className="font-mono text-xs font-bold text-lime-700 dark:text-[#C6FF3D]">
+                <span className="font-mono text-xs font-bold text-slate-800">
                   {receiptPayment.receiptNo}
                 </span>
               </div>
 
               <dl className="mt-4 space-y-2.5 text-sm">
                 <div className="flex justify-between">
-                  <dt className="text-slate-500 dark:text-slate-400">Date</dt>
-                  <dd className="font-medium tabular-nums text-slate-900 dark:text-white">
+                  <dt className="text-slate-500">Date</dt>
+                  <dd className="font-medium tabular-nums text-slate-900">
                     {formatDateDDMMYYYY(receiptPayment.date)}
                   </dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-slate-500 dark:text-slate-400">Member</dt>
-                  <dd className="font-medium text-slate-900 dark:text-white">
+                  <dt className="text-slate-500">Member</dt>
+                  <dd className="font-medium text-slate-900">
                     {memberMap[receiptPayment.memberId]?.name || '—'} (
                     {memberMap[receiptPayment.memberId]?.memberCode || '—'})
                   </dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-slate-500 dark:text-slate-400">Type</dt>
-                  <dd className="font-medium text-slate-900 dark:text-white">
+                  <dt className="text-slate-500">Type</dt>
+                  <dd className="font-medium text-slate-900">
                     {receiptPayment.type}
                   </dd>
                 </div>
                 {receiptPayment.planId && (
                   <div className="flex justify-between">
-                    <dt className="text-slate-500 dark:text-slate-400">Plan</dt>
-                    <dd className="font-medium text-slate-900 dark:text-white">
+                    <dt className="text-slate-500">Plan</dt>
+                    <dd className="font-medium text-slate-900">
                       {planMap[receiptPayment.planId]?.name || '—'}
                     </dd>
                   </div>
                 )}
                 <div className="flex justify-between">
-                  <dt className="text-slate-500 dark:text-slate-400">Mode</dt>
-                  <dd className="font-medium text-slate-900 dark:text-white">
+                  <dt className="text-slate-500">Mode</dt>
+                  <dd className="font-medium text-slate-900">
                     {receiptPayment.mode}
                   </dd>
                 </div>
                 {receiptPayment.notes && (
                   <div className="flex justify-between">
-                    <dt className="text-slate-500 dark:text-slate-400">Notes</dt>
-                    <dd className="font-medium text-slate-900 dark:text-white">
+                    <dt className="text-slate-500">Notes</dt>
+                    <dd className="font-medium text-slate-900">
                       {receiptPayment.notes}
                     </dd>
                   </div>
                 )}
-                <div className="flex justify-between border-t border-slate-200 pt-3 text-base font-bold dark:border-white/10">
-                  <dt className="text-slate-900 dark:text-white">Total Paid</dt>
-                  <dd className="tabular-nums text-lime-700 dark:text-[#C6FF3D]">
+                <div className="flex justify-between border-t border-slate-200 pt-3 text-base font-bold">
+                  <dt className="text-slate-900">Total Paid</dt>
+                  <dd className="tabular-nums text-slate-900">
                     {formatINR(receiptPayment.amount)}
                   </dd>
                 </div>

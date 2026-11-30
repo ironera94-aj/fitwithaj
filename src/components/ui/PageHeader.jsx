@@ -2,11 +2,11 @@ export function PageHeader({ title, subtitle, actions }) {
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <h2 className="font-heading text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">
+        <h2 className="theme-display text-2xl font-semibold tracking-tight text-[var(--text)] sm:text-3xl">
           {title}
         </h2>
         {subtitle && (
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+          <p className="mt-1 text-sm text-[var(--text-muted)]">
             {subtitle}
           </p>
         )}

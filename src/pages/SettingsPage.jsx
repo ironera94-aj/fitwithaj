@@ -1,6 +1,21 @@
 import { useRef, useState } from 'react';
-import { Download, Upload, Database, ShieldCheck, Building2, Save } from 'lucide-react';
+import {
+  Download,
+  Upload,
+  Database,
+  ShieldCheck,
+  Building2,
+  Save,
+  Palette,
+  Check,
+  Sparkles,
+} from 'lucide-react';
 import { useGym } from '../context/GymContext';
+import {
+  useTheme,
+  STANDARD_THEMES,
+  PREMIUM_THEMES,
+} from '../context/ThemeContext';
 import { useToast } from '../context/ToastContext';
 import { getTodayISO } from '../utils/dateUtils';
 import { PageHeader } from '../components/ui/PageHeader';
@@ -24,6 +39,7 @@ export function SettingsPage() {
     exportAllData,
     importAllData,
   } = useGym();
+  const { theme, setTheme } = useTheme();
   const { showToast } = useToast();
 
   const fileInputRef = useRef(null);
@@ -113,8 +129,160 @@ export function SettingsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Settings & Backup"
-        subtitle="Configure gym invoice details, UPI QR payment ID, and export/restore your localStorage database."
+        subtitle="Choose a Standard or Premium theme, configure gym invoice details, and export/restore your localStorage database."
       />
+
+      {/* Theme Picker */}
+      <Card className="p-6" gradientBorder animate>
+        <div className="mb-5 flex items-center gap-2">
+          <Palette className="h-5 w-5 text-[var(--accent)]" strokeWidth={1.5} />
+          <div>
+            <h3 className="theme-display text-base font-semibold text-[var(--text)]">
+              Appearance & Themes
+            </h3>
+            <p className="text-xs text-[var(--text-muted)]">
+              Select a Standard theme or switch to the Premium luxury collection.
+            </p>
+          </div>
+        </div>
+
+        {/* Standard */}
+        <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+          Standard
+        </p>
+        <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {STANDARD_THEMES.map((item) => {
+            const isSelected = theme === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  setTheme(item.id);
+                  showToast(`Switched theme to ${item.name}.`, 'info');
+                }}
+                className={`flex items-center justify-between rounded-xl border p-3.5 text-left transition-all ${
+                  isSelected
+                    ? 'border-[var(--accent)] ring-2 ring-[var(--accent-soft)]'
+                    : 'border-[var(--border)] hover:bg-[var(--row-hover)]'
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <div className="flex -space-x-1.5">
+                    <span
+                      className="h-6 w-6 rounded-full border border-white/20"
+                      style={{ backgroundColor: item.bg }}
+                    />
+                    <span
+                      className="h-6 w-6 rounded-full border border-white/20"
+                      style={{ backgroundColor: item.accent }}
+                    />
+                  </div>
+                  <span className="text-sm font-semibold text-[var(--text)]">
+                    {item.name}
+                  </span>
+                </div>
+                {isSelected && (
+                  <Check className="h-4 w-4 text-[var(--accent)]" strokeWidth={2} />
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Premium Heading */}
+        <div className="mb-3 flex items-center gap-2">
+          <Sparkles className="h-4 w-4 text-[var(--accent)]" strokeWidth={1.5} />
+          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
+            Premium
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {PREMIUM_THEMES.map((item) => {
+            const isSelected = theme === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  setTheme(item.id);
+                  showToast(`Applied ${item.name} theme.`);
+                }}
+                className={`group flex flex-col justify-between rounded-2xl border p-4 text-left transition-all duration-300 ${
+                  isSelected
+                    ? 'border-[var(--accent)] ring-2 ring-[var(--accent-soft)]'
+                    : 'border-[var(--border)] hover:-translate-y-0.5'
+                }`}
+                style={{ backgroundColor: item.bg, color: item.text }}
+              >
+                {/* Mini Card + Button Preview */}
+                <div
+                  className="mb-3.5 rounded-xl p-3"
+                  style={{
+                    backgroundColor: item.surface,
+                    border: `1px solid ${item.border}`,
+                  }}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-semibold opacity-75">
+                      Revenue
+                    </span>
+                    <div className="flex gap-1">
+                      <span
+                        className="h-3 w-3 rounded-full"
+                        style={{ backgroundColor: item.bg }}
+                      />
+                      <span
+                        className="h-3 w-3 rounded-full"
+                        style={{ backgroundColor: item.accent }}
+                      />
+                      <span
+                        className="h-3 w-3 rounded-full"
+                        style={{ backgroundColor: item.secondary }}
+                      />
+                    </div>
+                  </div>
+                  <p
+                    className="mt-1 text-lg font-bold tabular-nums"
+                    style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+                  >
+                    ₹42,500
+                  </p>
+                  <div
+                    className="mt-2 inline-flex rounded-lg px-2.5 py-1 text-[10px] font-bold"
+                    style={{
+                      background: item.accentGradient,
+                      color: item.accentContrast,
+                    }}
+                  >
+                    Action
+                  </div>
+                </div>
+
+                {/* Theme Title & Swatches */}
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <p className="text-sm font-semibold">{item.name}</p>
+                    <p className="text-[11px] opacity-70">{item.subtitle}</p>
+                  </div>
+                  {isSelected && (
+                    <span
+                      className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full"
+                      style={{
+                        background: item.accentGradient,
+                        color: item.accentContrast,
+                      }}
+                    >
+                      <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
+                    </span>
+                  )}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </Card>
 
       {/* Gym & Invoice Settings */}
       <Card className="p-6" gradientBorder animate>

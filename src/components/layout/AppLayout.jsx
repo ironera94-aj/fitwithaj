@@ -21,7 +21,7 @@ export function AppLayout() {
   }, []);
 
   return (
-    <div className="app-canvas-bg flex min-h-screen text-slate-900 dark:text-slate-100">
+    <div className="app-canvas-bg flex min-h-screen text-[var(--text)]">
       <Sidebar />
 
       <div className="flex min-w-0 flex-1 flex-col">
@@ -34,7 +34,7 @@ export function AppLayout() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
               >
                 <Outlet />
               </motion.div>
