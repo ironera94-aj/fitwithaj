@@ -1,5 +1,14 @@
 import { useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { QRCodeSVG } from 'qrcode.react';
+import {
+  ResponsiveContainer,
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  Tooltip,
+} from 'recharts';
 import {
   ArrowLeft,
   Camera,
@@ -12,6 +21,9 @@ import {
   IndianRupee,
   Calendar,
   Trash2,
+  Download,
+  Activity,
+  Plus,
 } from 'lucide-react';
 import { useGym } from '../context/GymContext';
 import { useToast } from '../context/ToastContext';
@@ -76,17 +88,30 @@ export function MemberProfilePage() {
     plans,
     attendance,
     payments,
+    gymSettings,
     updateMemberProfile,
+    addMemberProgress,
     freezeMembership,
     unfreezeMembership,
   } = useGym();
   const { showToast } = useToast();
 
   const fileInputRef = useRef(null);
+  const qrWrapperRef = useRef(null);
   const member = members.find((m) => m.id === id);
 
   const [freezeOpen, setFreezeOpen] = useState(false);
   const [freezeDays, setFreezeDays] = useState('7');
+  const [progressOpen, setProgressOpen] = useState(false);
+  const [progForm, setProgForm] = useState({
+    date: getTodayISO(),
+    weightKg: '',
+    heightCm: String(member?.heightCm || 170),
+    bodyFatPct: '',
+    chestCm: '',
+    waistCm: '',
+    armCm: '',
+  });
   const [emergencyName, setEmergencyName] = useState(
     member?.emergencyContactName || ''
   );
@@ -139,6 +164,109 @@ export function MemberProfilePage() {
     ringCircumference - (progressPct / 100) * ringCircumference;
 
   const streak = computeAttendanceStreak(memberAttendance, today);
+  const qrValue = `FITWITHAJ:MEMBER:${member.memberCode}`;
+  const progressLogs = member.progressLogs || [];
+  const latestLog = progressLogs[progressLogs.length - 1] || null;
+  const heightM = ((latestLog?.heightCm || member.heightCm || 0) / 100);
+  const bmi =
+    latestLog?.weightKg && heightM > 0
+      ? Number((latestLog.weightKg / (heightM * heightM)).toFixed(1))
+      : null;
+
+  const bmiBadge = (() => {
+    if (!bmi) return null;
+    if (bmi < 18.5) return { label: `BMI ${bmi} · Underweight`, tone: 'sky' };
+    if (bmi < 25) return { label: `BMI ${bmi} · Normal`, tone: 'emerald' };
+    if (bmi < 30) return { label: `BMI ${bmi} · Overweight`, tone: 'amber' };
+    return { label: `BMI ${bmi} · Obese`, tone: 'rose' };
+  })();
+
+  const handleDownloadMemberCard = () => {
+    const svgEl = qrWrapperRef.current?.querySelector('svg');
+    if (!svgEl) return;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = 680;
+    canvas.height = 400;
+    const ctx = canvas.getContext('2d');
+
+    ctx.fillStyle = '#0A0A0F';
+    ctx.fillRect(0, 0, 680, 400);
+
+    ctx.strokeStyle = '#C6FF3D';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(12, 12, 656, 376);
+
+    ctx.fillStyle = '#C6FF3D';
+    ctx.font = 'bold 26px sans-serif';
+    ctx.fillText(gymSettings?.gymName || 'FitWithAj', 36, 56);
+
+    ctx.fillStyle = '#94A3B8';
+    ctx.font = '14px sans-serif';
+    ctx.fillText('OFFICIAL MEMBER ID CARD', 36, 80);
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 28px sans-serif';
+    ctx.fillText(member.name, 36, 155);
+
+    ctx.fillStyle = '#C6FF3D';
+    ctx.font = 'bold 18px monospace';
+    ctx.fillText(member.memberCode, 36, 188);
+
+    ctx.fillStyle = '#CBD5E1';
+    ctx.font = '16px sans-serif';
+    ctx.fillText(`Plan: ${plan?.name || 'Custom'}`, 36, 235);
+    ctx.fillText(`Valid Until: ${formatDateDDMMYYYY(member.expiryDate)}`, 36, 265);
+    ctx.fillText(`Phone: ${member.phone}`, 36, 295);
+
+    const finishExport = () => {
+      const svgData = new XMLSerializer().serializeToString(svgEl);
+      const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(svgBlob);
+      const qrImg = new Image();
+      qrImg.onload = () => {
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(464, 108, 176, 176);
+        ctx.drawImage(qrImg, 474, 118, 156, 156);
+        URL.revokeObjectURL(url);
+
+        const pngUrl = canvas.toDataURL('image/png');
+        const link = document.createElement('a');
+        link.href = pngUrl;
+        link.download = `${member.memberCode}-id-card.png`;
+        link.click();
+        showToast(`Downloaded ${member.memberCode} ID card.`);
+      };
+      qrImg.src = url;
+    };
+
+    if (member.photoBase64) {
+      const photo = new Image();
+      photo.onload = () => {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(552, 62, 32, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.drawImage(photo, 520, 30, 64, 64);
+        ctx.restore();
+        finishExport();
+      };
+      photo.src = member.photoBase64;
+    } else {
+      finishExport();
+    }
+  };
+
+  const handleLogProgress = (e) => {
+    e.preventDefault();
+    if (!progForm.weightKg || Number(progForm.weightKg) <= 0) {
+      showToast('Enter a valid weight in kg.', 'error');
+      return;
+    }
+    addMemberProgress(member.id, progForm);
+    showToast('Logged progress measurement.');
+    setProgressOpen(false);
+  };
 
   const handlePhotoUpload = async (e) => {
     const file = e.target.files?.[0];
@@ -467,6 +595,194 @@ export function MemberProfilePage() {
           )}
         </Card>
       </div>
+
+      {/* Member QR ID Card & Progress Tracking */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
+        <Card className="flex flex-col justify-between p-6 lg:col-span-2" gradientBorder animate delay={0.22}>
+          <div>
+            <h3 className="font-heading text-base font-semibold text-slate-900 dark:text-white">
+              Member QR & ID Card
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Scan at reception for instant check-in
+            </p>
+
+            <div className="mt-5 flex flex-col items-center rounded-2xl border border-slate-200/80 bg-white p-5 dark:border-white/10 dark:bg-white/[0.04]">
+              <div ref={qrWrapperRef} className="rounded-xl bg-white p-3">
+                <QRCodeSVG value={qrValue} size={148} level="M" />
+              </div>
+              <p className="mt-3 font-mono text-xs font-bold text-slate-700 dark:text-[#C6FF3D]">
+                {member.memberCode}
+              </p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                {member.name} · {plan?.name || 'Custom'}
+              </p>
+            </div>
+          </div>
+
+          <Button onClick={handleDownloadMemberCard} className="mt-5 w-full">
+            <Download className="h-4 w-4" strokeWidth={1.5} />
+            Download member card
+          </Button>
+        </Card>
+
+        <Card className="p-6 lg:col-span-3" animate delay={0.25}>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="flex items-center gap-2">
+                <Activity
+                  className="h-5 w-5 text-lime-600 dark:text-[#C6FF3D]"
+                  strokeWidth={1.5}
+                />
+                <h3 className="font-heading text-base font-semibold text-slate-900 dark:text-white">
+                  Progress Tracking
+                </h3>
+                {bmiBadge && (
+                  <Badge tone={bmiBadge.tone}>{bmiBadge.label}</Badge>
+                )}
+              </div>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Weight, body fat %, and body measurements over time
+              </p>
+            </div>
+            <Button size="sm" onClick={() => setProgressOpen(true)}>
+              <Plus className="h-4 w-4" strokeWidth={1.5} />
+              Log Measurement
+            </Button>
+          </div>
+
+          {progressLogs.length === 0 ? (
+            <EmptyState
+              icon={Activity}
+              title="No measurements logged yet"
+              description="Log weight, body fat %, and measurements to track progress and BMI."
+            />
+          ) : (
+            <div className="space-y-4">
+              <div className="h-48 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart
+                    data={progressLogs.map((l) => ({
+                      ...l,
+                      label: formatDateDDMMYYYY(l.date),
+                    }))}
+                    margin={{ top: 8, right: 12, left: -16, bottom: 0 }}
+                  >
+                    <XAxis dataKey="label" tick={{ fontSize: 10, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
+                    <YAxis domain={['auto', 'auto']} tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
+                    <Tooltip
+                      formatter={(v) => [`${v} kg`, 'Weight']}
+                      contentStyle={{
+                        borderRadius: '12px',
+                        border: '1px solid rgba(255,255,255,0.15)',
+                        backgroundColor: '#12121A',
+                        color: '#fff',
+                        fontSize: '12px',
+                      }}
+                    />
+                    <Line
+                      type="monotone"
+                      dataKey="weightKg"
+                      stroke="#C6FF3D"
+                      strokeWidth={2.5}
+                      dot={{ r: 4, fill: '#C6FF3D' }}
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+
+              <div className="max-h-40 divide-y divide-slate-200/70 overflow-y-auto text-xs dark:divide-white/[0.06]">
+                {[...progressLogs].reverse().map((l) => (
+                  <div key={l.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                    <span className="font-medium tabular-nums text-slate-700 dark:text-slate-200">
+                      {formatDateDDMMYYYY(l.date)}
+                    </span>
+                    <div className="flex flex-wrap gap-3 tabular-nums text-slate-500 dark:text-slate-400">
+                      <strong className="text-lime-700 dark:text-[#C6FF3D]">{l.weightKg} kg</strong>
+                      {l.bodyFatPct && <span>BF: {l.bodyFatPct}%</span>}
+                      {l.chestCm && <span>Chest: {l.chestCm}cm</span>}
+                      {l.waistCm && <span>Waist: {l.waistCm}cm</span>}
+                      {l.armCm && <span>Arm: {l.armCm}cm</span>}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </Card>
+      </div>
+
+      {/* Log Progress Modal */}
+      <Modal
+        isOpen={progressOpen}
+        onClose={() => setProgressOpen(false)}
+        title="Log Body Measurements"
+        subtitle={`Record progress for ${member.name}`}
+      >
+        <form onSubmit={handleLogProgress} className="space-y-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <FloatingInput
+              label="Date *"
+              type="date"
+              value={progForm.date}
+              onChange={(e) => setProgForm({ ...progForm, date: e.target.value })}
+            />
+            <FloatingInput
+              label="Weight (kg) *"
+              type="number"
+              step="0.1"
+              min="20"
+              value={progForm.weightKg}
+              onChange={(e) => setProgForm({ ...progForm, weightKg: e.target.value })}
+            />
+            <FloatingInput
+              label="Height (cm)"
+              type="number"
+              min="100"
+              value={progForm.heightCm}
+              onChange={(e) => setProgForm({ ...progForm, heightCm: e.target.value })}
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+            <FloatingInput
+              label="Body Fat %"
+              type="number"
+              step="0.1"
+              value={progForm.bodyFatPct}
+              onChange={(e) => setProgForm({ ...progForm, bodyFatPct: e.target.value })}
+            />
+            <FloatingInput
+              label="Chest (cm)"
+              type="number"
+              step="0.1"
+              value={progForm.chestCm}
+              onChange={(e) => setProgForm({ ...progForm, chestCm: e.target.value })}
+            />
+            <FloatingInput
+              label="Waist (cm)"
+              type="number"
+              step="0.1"
+              value={progForm.waistCm}
+              onChange={(e) => setProgForm({ ...progForm, waistCm: e.target.value })}
+            />
+            <FloatingInput
+              label="Arm (cm)"
+              type="number"
+              step="0.1"
+              value={progForm.armCm}
+              onChange={(e) => setProgForm({ ...progForm, armCm: e.target.value })}
+            />
+          </div>
+
+          <div className="flex justify-end gap-3 pt-2">
+            <Button variant="secondary" onClick={() => setProgressOpen(false)}>
+              Cancel
+            </Button>
+            <Button type="submit">Save Measurement</Button>
+          </div>
+        </form>
+      </Modal>
 
       {/* Freeze Modal */}
       <Modal

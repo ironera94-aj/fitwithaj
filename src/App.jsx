@@ -16,6 +16,8 @@ import { AttendancePage } from './pages/AttendancePage';
 import { PaymentsPage } from './pages/PaymentsPage';
 import { InvoicePage } from './pages/InvoicePage';
 import { RenewalCenterPage } from './pages/RenewalCenterPage';
+import { EnquiriesPage } from './pages/EnquiriesPage';
+import { OffersPage } from './pages/OffersPage';
 import { ExpensesPage } from './pages/ExpensesPage';
 import { TrainersClassesPage } from './pages/TrainersClassesPage';
 import { SettingsPage } from './pages/SettingsPage';
@@ -45,6 +47,8 @@ export function App() {
                     <Route path="/payments" element={<PaymentsPage />} />
                     <Route path="/invoices/:id" element={<InvoicePage />} />
                     <Route path="/renewals" element={<RenewalCenterPage />} />
+                    <Route path="/enquiries" element={<EnquiriesPage />} />
+                    <Route path="/offers" element={<OffersPage />} />
                     <Route path="/expenses" element={<ExpensesPage />} />
                     <Route
                       path="/trainers-classes"

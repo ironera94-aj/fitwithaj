@@ -72,7 +72,7 @@ function CustomChartTooltip({ active, payload, label, valueFormatter }) {
 
 export function DashboardPage() {
   const { session } = useAuth();
-  const { members, plans, attendance, payments, classes, expenses, isLoading } = useGym();
+  const { members, plans, attendance, payments, classes, expenses, enquiries, isLoading } = useGym();
   const [selectedMetric, setSelectedMetric] = useState(null);
   const today = getTodayISO();
   const isReceptionist = session?.role === 'Receptionist';
@@ -225,6 +225,15 @@ export function DashboardPage() {
     const matched = classes.filter((c) => c.dayOfWeek === weekday);
     return matched.length > 0 ? matched : classes.slice(0, 4);
   }, [classes, today]);
+
+  const followUpsDueToday = useMemo(() => {
+    return enquiries.filter(
+      (e) =>
+        e.followUpDate === today &&
+        e.status !== 'Joined' &&
+        e.status !== 'Lost'
+    );
+  }, [enquiries, today]);
 
   if (isLoading) return <LoadingSkeleton rows={4} />;
 
@@ -836,6 +845,56 @@ export function DashboardPage() {
           </div>
         </Card>
       </div>
+
+      {/* Follow-ups Due Today */}
+      <Card className="p-6" animate delay={0.4}>
+        <div className="mb-4 flex items-center justify-between">
+          <div>
+            <h3 className="font-heading text-base font-semibold text-slate-900 dark:text-white">
+              Follow-ups Due Today
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Enquiries scheduled for follow-up on {formatDateDDMMYYYY(today)}
+            </p>
+          </div>
+          <Link to="/enquiries">
+            <Button variant="ghost" size="sm">
+              All Enquiries
+              <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} />
+            </Button>
+          </Link>
+        </div>
+
+        {followUpsDueToday.length === 0 ? (
+          <EmptyState
+            icon={Users}
+            title="No follow-ups due today"
+            description="All scheduled lead follow-ups for today are cleared."
+          />
+        ) : (
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+            {followUpsDueToday.map((lead) => (
+              <div
+                key={lead.id}
+                className="flex items-center justify-between rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 dark:border-white/[0.08] dark:bg-white/[0.03]"
+              >
+                <div className="flex items-center gap-3">
+                  <Avatar name={lead.name} size="sm" tone="lime" />
+                  <div>
+                    <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                      {lead.name}
+                    </p>
+                    <p className="text-xs text-slate-500 tabular-nums dark:text-slate-400">
+                      {lead.phone} · {lead.source}
+                    </p>
+                  </div>
+                </div>
+                <Badge tone="amber">{lead.status}</Badge>
+              </div>
+            ))}
+          </div>
+        )}
+      </Card>
     </div>
   );
 }

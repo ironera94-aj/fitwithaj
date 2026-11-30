@@ -419,5 +419,82 @@ export function createSeedData() {
     invoiceFooter: 'Thank you for training with FitWithAj! Stay strong.',
   };
 
-  return { plans, members, attendance, payments, trainers, classes, expenses, gymSettings };
+  const enquiries = [
+    {
+      id: 'enq-1',
+      name: 'Riya Deshpande',
+      phone: '9876112233',
+      interestedPlanId: 'plan-quarterly',
+      source: 'Instagram',
+      followUpDate: today,
+      status: 'New',
+      notes: 'Asked about evening Zumba & strength batch.',
+    },
+    {
+      id: 'enq-2',
+      name: 'Nikhil Verma',
+      phone: '9811445566',
+      interestedPlanId: 'plan-monthly',
+      source: 'Walk-in',
+      followUpDate: today,
+      status: 'Contacted',
+      notes: 'Visited studio, wants to start Monday.',
+    },
+    {
+      id: 'enq-3',
+      name: 'Sana Khan',
+      phone: '9822778899',
+      interestedPlanId: 'plan-half-yearly',
+      source: 'Referral',
+      followUpDate: addDaysISO(today, 2),
+      status: 'Trial',
+      notes: 'Referred by Aarav Sharma. 1-day trial scheduled.',
+    },
+    {
+      id: 'enq-4',
+      name: 'Varun Nair',
+      phone: '9845990011',
+      interestedPlanId: 'plan-yearly',
+      source: 'Other',
+      followUpDate: addDaysISO(today, -2),
+      status: 'Joined',
+      notes: 'Signed up for annual VIP.',
+    },
+  ];
+
+  const offers = [
+    {
+      id: 'off-1',
+      code: 'FIT20',
+      discountType: 'percent',
+      discountValue: 20,
+      validFrom: addDaysISO(today, -30),
+      validTo: addDaysISO(today, 60),
+      usageLimit: 50,
+      usedCount: 4,
+    },
+    {
+      id: 'off-2',
+      code: 'WELCOME500',
+      discountType: 'flat',
+      discountValue: 500,
+      validFrom: addDaysISO(today, -15),
+      validTo: addDaysISO(today, 45),
+      usageLimit: 25,
+      usedCount: 2,
+    },
+  ];
+
+  return {
+    plans,
+    members,
+    attendance,
+    payments,
+    trainers,
+    classes,
+    expenses,
+    gymSettings,
+    enquiries,
+    offers,
+  };
 }

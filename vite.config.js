@@ -10,6 +10,9 @@ export default defineConfig({
     rolldownOptions: {
       output: {
         manualChunks(id) {
+          if (id.includes('node_modules/html5-qrcode')) {
+            return 'qr-scanner';
+          }
           if (id.includes('node_modules/jspdf')) {
             return 'pdf';
           }

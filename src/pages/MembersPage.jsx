@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Plus,
   Search,
@@ -39,10 +39,15 @@ export function MembersPage() {
     isLoading,
     addMember,
     updateMember,
+    updateEnquiry,
     freezeMembership,
     deleteMember,
   } = useGym();
   const { showToast } = useToast();
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const [convertingEnquiryId, setConvertingEnquiryId] = useState(null);
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
@@ -75,6 +80,29 @@ export function MembersPage() {
     });
     return map;
   }, [plans]);
+
+  useEffect(() => {
+    const enq = location.state?.convertEnquiry;
+    if (!enq) return;
+    const today = getTodayISO();
+    const chosenPlan = plans.find((p) => p.id === enq.planId) || plans[0];
+    setConvertingEnquiryId(enq.id);
+    setEditingMember(null);
+    setForm({
+      name: enq.name || '',
+      phone: enq.phone || '',
+      email: '',
+      planId: chosenPlan?.id || '',
+      startDate: today,
+      expiryDate: chosenPlan
+        ? calculateExpiryDate(today, chosenPlan.durationDays)
+        : '',
+      pendingDue: '0',
+    });
+    setErrors({});
+    setModalOpen(true);
+    navigate(location.pathname, { replace: true, state: {} });
+  }, [location.state, location.pathname, navigate, plans]);
 
   const enrichedMembers = useMemo(() => {
     return members.map((m) => ({
@@ -168,6 +196,10 @@ export function MembersPage() {
       showToast(`Updated member "${form.name.trim()}".`);
     } else {
       addMember(form);
+      if (convertingEnquiryId) {
+        updateEnquiry(convertingEnquiryId, { status: 'Joined' });
+        setConvertingEnquiryId(null);
+      }
       showToast(`Added member "${form.name.trim()}".`);
     }
     setModalOpen(false);

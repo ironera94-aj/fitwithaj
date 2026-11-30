@@ -32,12 +32,22 @@ import { EmptyState } from '../components/ui/EmptyState';
 import { LoadingSkeleton } from '../components/ui/LoadingSkeleton';
 
 export function PaymentsPage() {
-  const { members, plans, payments, isLoading, recordPayment } = useGym();
+  const {
+    members,
+    plans,
+    payments,
+    isLoading,
+    recordPayment,
+    validateOffer,
+    incrementOfferUsage,
+  } = useGym();
   const { showToast } = useToast();
 
   const [modalOpen, setModalOpen] = useState(false);
   const [receiptPayment, setReceiptPayment] = useState(null);
   const [modeFilter, setModeFilter] = useState('All');
+  const [couponInput, setCouponInput] = useState('');
+  const [appliedOffer, setAppliedOffer] = useState(null);
 
   const today = getTodayISO();
   const [form, setForm] = useState({
@@ -121,6 +131,8 @@ export function PaymentsPage() {
       date: today,
       notes: '',
     });
+    setCouponInput('');
+    setAppliedOffer(null);
     setErrors({});
     setModalOpen(true);
   };
@@ -180,10 +192,37 @@ export function PaymentsPage() {
     return Object.keys(next).length === 0;
   };
 
+  const handleApplyCoupon = () => {
+    const res = validateOffer(couponInput, form.date);
+    if (!res.ok) {
+      showToast(res.error, 'error');
+      setAppliedOffer(null);
+      return;
+    }
+    const baseAmount = Number(form.amount) || 0;
+    const discount =
+      res.offer.discountType === 'percent'
+        ? Math.round((baseAmount * res.offer.discountValue) / 100)
+        : res.offer.discountValue;
+    const nextAmount = Math.max(1, baseAmount - discount);
+    setAppliedOffer({ ...res.offer, discount });
+    setForm((prev) => ({
+      ...prev,
+      amount: String(nextAmount),
+      notes: prev.notes
+        ? `${prev.notes} (Coupon ${res.offer.code}: -${formatINR(discount)})`
+        : `Coupon ${res.offer.code}: -${formatINR(discount)}`,
+    }));
+    showToast(`Applied ${res.offer.code} (-${formatINR(discount)})!`);
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!validate()) return;
     const payment = recordPayment(form);
+    if (appliedOffer) {
+      incrementOfferUsage(appliedOffer.code);
+    }
     const member = memberMap[form.memberId];
     showToast(
       `Recorded ${formatINR(form.amount)} payment (${payment.invoiceNo || payment.receiptNo}) for ${member?.name || 'member'}.`
@@ -530,6 +569,30 @@ export function PaymentsPage() {
               error={errors.date}
             />
           </div>
+
+          <div className="flex items-end gap-2">
+            <FloatingInput
+              label="Coupon Code (Optional)"
+              type="text"
+              value={couponInput}
+              onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+              className="flex-1"
+            />
+            <Button
+              variant="secondary"
+              onClick={handleApplyCoupon}
+              disabled={!couponInput.trim() || Boolean(appliedOffer)}
+            >
+              {appliedOffer ? 'Applied' : 'Apply'}
+            </Button>
+          </div>
+
+          {appliedOffer && (
+            <div className="rounded-xl border border-lime-500/30 bg-[#C6FF3D]/10 px-3.5 py-2 text-xs font-medium text-lime-800 dark:text-[#C6FF3D]">
+              Coupon <strong>{appliedOffer.code}</strong> applied: -
+              {formatINR(appliedOffer.discount)}
+            </div>
+          )}
 
           <FloatingInput
             label="Notes"

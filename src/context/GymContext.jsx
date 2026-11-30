@@ -22,6 +22,8 @@ export function GymProvider({ children }) {
   const [classes, setClasses] = useLocalStorage('ironpulse_classes', seed.classes);
   const [expenses, setExpenses] = useLocalStorage('fitwithaj_expenses', seed.expenses);
   const [gymSettings, setGymSettings] = useLocalStorage('fitwithaj_gym_settings', seed.gymSettings);
+  const [enquiries, setEnquiries] = useLocalStorage('fitwithaj_enquiries', seed.enquiries);
+  const [offers, setOffers] = useLocalStorage('fitwithaj_offers', seed.offers);
 
   useEffect(() => {
     const timer = setTimeout(() => setIsLoading(false), 180);
@@ -319,6 +321,127 @@ export function GymProvider({ children }) {
     setGymSettings((prev) => ({ ...prev, ...nextSettings }));
   };
 
+  // --- Progress Logs ---
+  const addMemberProgress = (memberId, entry) => {
+    const newEntry = {
+      id: `prog-${Date.now()}`,
+      date: entry.date,
+      weightKg: Number(entry.weightKg) || 0,
+      heightCm: Number(entry.heightCm) || 0,
+      bodyFatPct: entry.bodyFatPct ? Number(entry.bodyFatPct) : null,
+      chestCm: entry.chestCm ? Number(entry.chestCm) : null,
+      waistCm: entry.waistCm ? Number(entry.waistCm) : null,
+      armCm: entry.armCm ? Number(entry.armCm) : null,
+    };
+    setMembers((prev) =>
+      prev.map((m) =>
+        m.id === memberId
+          ? {
+              ...m,
+              heightCm: newEntry.heightCm || m.heightCm || 170,
+              progressLogs: [...(m.progressLogs || []), newEntry].sort((a, b) =>
+                a.date.localeCompare(b.date)
+              ),
+            }
+          : m
+      )
+    );
+    return newEntry;
+  };
+
+  // --- Enquiries (Leads) ---
+  const addEnquiry = (data) => {
+    const newEnq = {
+      id: `enq-${Date.now()}`,
+      name: data.name.trim(),
+      phone: data.phone.trim(),
+      interestedPlanId: data.interestedPlanId || '',
+      source: data.source || 'Walk-in',
+      followUpDate: data.followUpDate,
+      status: data.status || 'New',
+      notes: data.notes?.trim() || '',
+    };
+    setEnquiries((prev) => [newEnq, ...prev]);
+    return newEnq;
+  };
+
+  const updateEnquiry = (id, patch) => {
+    setEnquiries((prev) =>
+      prev.map((e) => (e.id === id ? { ...e, ...patch } : e))
+    );
+  };
+
+  const deleteEnquiry = (id) => {
+    setEnquiries((prev) => prev.filter((e) => e.id !== id));
+  };
+
+  // --- Offers / Coupons ---
+  const addOffer = (data) => {
+    const newOffer = {
+      id: `off-${Date.now()}`,
+      code: data.code.trim().toUpperCase(),
+      discountType: data.discountType || 'percent',
+      discountValue: Number(data.discountValue),
+      validFrom: data.validFrom,
+      validTo: data.validTo,
+      usageLimit: Number(data.usageLimit) || 1,
+      usedCount: 0,
+    };
+    setOffers((prev) => [newOffer, ...prev]);
+    return newOffer;
+  };
+
+  const updateOffer = (id, data) => {
+    setOffers((prev) =>
+      prev.map((o) =>
+        o.id === id
+          ? {
+              ...o,
+              code: data.code.trim().toUpperCase(),
+              discountType: data.discountType,
+              discountValue: Number(data.discountValue),
+              validFrom: data.validFrom,
+              validTo: data.validTo,
+              usageLimit: Number(data.usageLimit) || 1,
+            }
+          : o
+      )
+    );
+  };
+
+  const deleteOffer = (id) => {
+    setOffers((prev) => prev.filter((o) => o.id !== id));
+  };
+
+  const validateOffer = (code, dateISO = getTodayISO()) => {
+    const clean = (code || '').trim().toUpperCase();
+    if (!clean) return { ok: false, error: 'Enter a coupon code.' };
+    const offer = offers.find((o) => o.code.toUpperCase() === clean);
+    if (!offer) return { ok: false, error: 'Coupon code not found.' };
+    if (offer.validFrom && dateISO < offer.validFrom) {
+      return { ok: false, error: 'Coupon is not active yet.' };
+    }
+    if (offer.validTo && dateISO > offer.validTo) {
+      return { ok: false, error: 'Coupon has expired.' };
+    }
+    if ((Number(offer.usedCount) || 0) >= (Number(offer.usageLimit) || 0)) {
+      return { ok: false, error: 'Coupon usage limit reached.' };
+    }
+    return { ok: true, offer };
+  };
+
+  const incrementOfferUsage = (code) => {
+    const clean = (code || '').trim().toUpperCase();
+    if (!clean) return;
+    setOffers((prev) =>
+      prev.map((o) =>
+        o.code.toUpperCase() === clean
+          ? { ...o, usedCount: (Number(o.usedCount) || 0) + 1 }
+          : o
+      )
+    );
+  };
+
   // --- Trainers & Classes ---
   const bookClass = (classId, memberId) => {
     const cls = classes.find((c) => c.id === classId);
@@ -362,11 +485,13 @@ export function GymProvider({ children }) {
     setClasses(fresh.classes);
     setExpenses(fresh.expenses);
     setGymSettings(fresh.gymSettings);
+    setEnquiries(fresh.enquiries);
+    setOffers(fresh.offers);
   };
 
   const exportAllData = () => ({
     app: 'FitWithAj',
-    version: 2,
+    version: 3,
     exportedAt: new Date().toISOString(),
     data: {
       plans,
@@ -377,6 +502,8 @@ export function GymProvider({ children }) {
       classes,
       expenses,
       gymSettings,
+      enquiries,
+      offers,
     },
   });
 
@@ -405,6 +532,8 @@ export function GymProvider({ children }) {
     setTrainers(data.trainers);
     setClasses(data.classes);
     if (Array.isArray(data.expenses)) setExpenses(data.expenses);
+    if (Array.isArray(data.enquiries)) setEnquiries(data.enquiries);
+    if (Array.isArray(data.offers)) setOffers(data.offers);
     if (data.gymSettings && typeof data.gymSettings === 'object') {
       setGymSettings(data.gymSettings);
     }
@@ -423,12 +552,15 @@ export function GymProvider({ children }) {
         classes,
         expenses,
         gymSettings,
+        enquiries,
+        offers,
         addPlan,
         updatePlan,
         deletePlan,
         addMember,
         updateMember,
         updateMemberProfile,
+        addMemberProgress,
         freezeMembership,
         unfreezeMembership,
         deleteMember,
@@ -438,6 +570,14 @@ export function GymProvider({ children }) {
         updateExpense,
         deleteExpense,
         updateGymSettings,
+        addEnquiry,
+        updateEnquiry,
+        deleteEnquiry,
+        addOffer,
+        updateOffer,
+        deleteOffer,
+        validateOffer,
+        incrementOfferUsage,
         bookClass,
         cancelClassBooking,
         resetDemoData,
