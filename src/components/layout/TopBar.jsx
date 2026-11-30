@@ -167,7 +167,7 @@ export function TopBar({
       </div>
 
       {/* Right Controls */}
-      <div className="flex items-center gap-2 sm:gap-2.5">
+      <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
         {/* Language Toggle */}
         <div className="hidden items-center rounded-xl border border-[var(--border)] bg-[var(--surface)] p-0.5 sm:flex">
           {LANGS.map((item) => (
@@ -217,7 +217,7 @@ export function TopBar({
           </button>
 
           {bellOpen && (
-            <div className="theme-card absolute right-0 mt-2 w-72 overflow-hidden rounded-2xl p-3 shadow-2xl">
+            <div className="theme-card absolute right-0 mt-2 w-[calc(100vw-2rem)] max-w-xs overflow-hidden rounded-2xl p-3 shadow-2xl sm:w-72">
               <div className="mb-2 flex items-center justify-between px-1">
                 <span className="text-xs font-semibold text-[var(--text)]">
                   Expiring Within 7 Days

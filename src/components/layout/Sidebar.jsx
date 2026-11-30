@@ -239,22 +239,22 @@ export function Sidebar({ isOpen = true, autoHide = false }) {
       </motion.aside>
 
       {/* Mobile Bottom Tab Bar */}
-      <nav className="no-print safe-area-bottom fixed right-0 bottom-0 left-0 z-40 flex items-center justify-around overflow-x-auto border-t border-[var(--border)] bg-[var(--sidebar-bg)] px-1 pt-1.5 lg:hidden">
+      <nav className="no-print safe-area-bottom fixed right-0 bottom-0 left-0 z-40 grid grid-cols-6 items-center border-t border-[var(--border)] bg-[var(--sidebar-bg)] px-1 pt-1.5 lg:hidden">
         {visibleNavItems.slice(0, 6).map(({ to, shortKey, icon: Icon, end }) => (
           <NavLink
             key={to}
             to={to}
             end={end}
             className={({ isActive }) =>
-              `flex min-h-[44px] min-w-[44px] flex-col items-center justify-center gap-0.5 rounded-xl px-2.5 py-1.5 text-[10px] font-medium transition-colors ${
+              `flex min-h-[44px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 text-[10px] font-medium transition-colors ${
                 isActive
                   ? 'text-[var(--accent)]'
                   : 'text-[var(--sidebar-muted)]'
               }`
             }
           >
-            <Icon className="h-5 w-5" strokeWidth={1.5} />
-            <span>{t(shortKey)}</span>
+            <Icon className="h-5 w-5 shrink-0" strokeWidth={1.5} />
+            <span className="max-w-full truncate">{t(shortKey)}</span>
           </NavLink>
         ))}
       </nav>
