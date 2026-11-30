@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
@@ -23,7 +23,6 @@ import { useAuth } from '../../context/AuthContext';
 import { useGym } from '../../context/GymContext';
 import { useToast } from '../../context/ToastContext';
 import { useTranslation } from '../../context/LanguageContext';
-import { FitWithAjLogo } from '../ui/FitWithAjLogo';
 import { Avatar } from '../ui/Avatar';
 
 const NAV_ITEMS = [
@@ -43,8 +42,16 @@ const NAV_ITEMS = [
   { to: '/change-password', labelKey: 'nav.changePassword', shortKey: 'shortNav.settings', icon: KeyRound },
 ];
 
-export function Sidebar() {
-  const [expanded, setExpanded] = useState(false);
+export function Sidebar({ isOpen = true, autoHide = false }) {
+  const [hovered, setHovered] = useState(false);
+  const expanded = autoHide ? hovered : isOpen;
+  const targetWidth = autoHide ? (hovered ? 240 : 72) : isOpen ? 240 : 0;
+  const isVisible = autoHide || isOpen;
+  const [isScrolling, setIsScrolling] = useState(false);
+  const [scrollEdges, setScrollEdges] = useState({ top: false, bottom: false });
+  const navRef = useRef(null);
+  const scrollTimerRef = useRef(null);
+
   const { session, logout } = useAuth();
   const { resetDemoData } = useGym();
   const { showToast } = useToast();
@@ -54,6 +61,41 @@ export function Sidebar() {
   const visibleNavItems = NAV_ITEMS.filter(
     (item) => !(item.adminOnly && session?.role === 'Receptionist')
   );
+
+  const updateScrollEdges = useCallback(() => {
+    const el = navRef.current;
+    if (!el) return;
+    const top = el.scrollTop > 4;
+    const bottom = el.scrollTop + el.clientHeight < el.scrollHeight - 4;
+    setScrollEdges((prev) =>
+      prev.top === top && prev.bottom === bottom ? prev : { top, bottom }
+    );
+  }, []);
+
+  useEffect(() => {
+    updateScrollEdges();
+    window.addEventListener('resize', updateScrollEdges);
+    return () => {
+      window.removeEventListener('resize', updateScrollEdges);
+      if (scrollTimerRef.current) clearTimeout(scrollTimerRef.current);
+    };
+  }, [updateScrollEdges, visibleNavItems.length]);
+
+  const handleNavScroll = () => {
+    updateScrollEdges();
+    setIsScrolling(true);
+    if (scrollTimerRef.current) clearTimeout(scrollTimerRef.current);
+    scrollTimerRef.current = setTimeout(() => setIsScrolling(false), 700);
+  };
+
+  const navMaskImage =
+    scrollEdges.top && scrollEdges.bottom
+      ? 'linear-gradient(to bottom, transparent, black 20px, black calc(100% - 20px), transparent)'
+      : scrollEdges.top
+      ? 'linear-gradient(to bottom, transparent, black 20px, black 100%)'
+      : scrollEdges.bottom
+      ? 'linear-gradient(to bottom, black 0%, black calc(100% - 20px), transparent)'
+      : undefined;
 
   const handleLogout = () => {
     logout();
@@ -68,30 +110,33 @@ export function Sidebar() {
 
   return (
     <>
-      {/* Desktop Expandable Icon Rail (72px -> 240px on hover) */}
+      {/* Desktop Sidebar working below TopBar (supports Auto-hide hover rail & Manual Show/Hide) */}
       <motion.aside
-        onMouseEnter={() => setExpanded(true)}
-        onMouseLeave={() => setExpanded(false)}
-        animate={{ width: expanded ? 240 : 72 }}
-        transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-        className="no-print sticky top-0 z-40 hidden h-screen shrink-0 flex-col overflow-hidden border-r border-[var(--border)] bg-[var(--sidebar-bg)] text-[var(--sidebar-text)] lg:flex"
+        onMouseEnter={() => autoHide && setHovered(true)}
+        onMouseLeave={() => autoHide && setHovered(false)}
+        animate={{ width: targetWidth }}
+        transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+        aria-hidden={!isVisible}
+        className={`sidebar-root no-print sticky top-16 z-30 box-border hidden h-[calc(100vh-4rem)] shrink-0 flex-col overflow-x-hidden overflow-y-hidden bg-[var(--sidebar-bg)] text-[var(--sidebar-text)] lg:flex ${
+          isVisible
+            ? 'border-r border-[var(--border)]'
+            : 'pointer-events-none border-r-0'
+        }`}
       >
-        {/* Top Logo */}
-        <div className="flex h-16 shrink-0 items-center gap-3 border-b border-[var(--border)] px-4">
-          <FitWithAjLogo size={38} className="shrink-0" />
-          <motion.span
-            animate={{ opacity: expanded ? 1 : 0, x: expanded ? 0 : -8 }}
-            transition={{ duration: 0.2 }}
-            className="font-heading whitespace-nowrap text-lg font-semibold tracking-tight text-[var(--sidebar-text)]"
-          >
-            Fit
-            <span className="font-light text-[var(--sidebar-muted)]">With</span>
-            <span className="text-[var(--accent)]">Aj</span>
-          </motion.span>
-        </div>
 
         {/* Navigation Links */}
-        <nav className="flex-1 space-y-1.5 overflow-y-auto px-3 py-5">
+        <nav
+          ref={navRef}
+          onScroll={handleNavScroll}
+          style={
+            navMaskImage
+              ? { maskImage: navMaskImage, WebkitMaskImage: navMaskImage }
+              : undefined
+          }
+          className={`sidebar-scroll min-h-0 flex-1 space-y-1.5 overflow-x-hidden overflow-y-auto px-3 py-5 ${
+            isScrolling ? 'is-scrolling' : ''
+          }`}
+        >
           {visibleNavItems.map(({ to, labelKey, icon: Icon, end }) => {
             const label = t(labelKey);
             return (
@@ -101,10 +146,10 @@ export function Sidebar() {
                 end={end}
                 title={!expanded ? label : undefined}
                 className={({ isActive }) =>
-                  `relative flex h-11 items-center gap-3.5 rounded-xl px-3 text-sm font-medium transition-colors duration-200 ${
+                  `relative flex h-11 min-w-0 items-center gap-3.5 overflow-hidden rounded-xl px-3 text-sm font-medium transition-colors duration-200 ${
                     isActive
-                      ? 'text-[var(--accent-contrast)] font-semibold'
-                      : 'text-[var(--sidebar-muted)] hover:bg-[var(--row-hover)] hover:text-[var(--sidebar-text)]'
+                      ? 'text-[var(--sidebar-text)] font-semibold'
+                      : 'text-[var(--sidebar-muted)] hover:bg-white/[0.06] hover:text-[var(--sidebar-text)]'
                   }`
                 }
               >
@@ -114,18 +159,24 @@ export function Sidebar() {
                       <motion.span
                         layoutId="sidebar-active-pill"
                         transition={{ type: 'spring', stiffness: 360, damping: 30 }}
-                        className="theme-active-pill absolute inset-0 overflow-hidden rounded-xl shadow-[var(--glow)]"
-                        style={{ background: 'var(--accent-gradient)' }}
-                      />
+                        className="absolute inset-0 overflow-hidden rounded-xl border border-white/10 bg-white/[0.10]"
+                      >
+                        <span
+                          className="absolute top-2 bottom-2 left-0 w-1 rounded-r-full"
+                          style={{ background: 'var(--accent)' }}
+                        />
+                      </motion.span>
                     )}
                     <Icon
-                      className="relative z-10 h-5 w-5 shrink-0"
+                      className={`relative z-10 h-5 w-5 shrink-0 ${
+                        isActive ? 'text-[var(--accent)]' : ''
+                      }`}
                       strokeWidth={1.5}
                     />
                     <motion.span
                       animate={{ opacity: expanded ? 1 : 0 }}
                       transition={{ duration: 0.15 }}
-                      className="relative z-10 whitespace-nowrap"
+                      className="relative z-10 min-w-0 truncate"
                     >
                       {label}
                     </motion.span>
@@ -137,18 +188,18 @@ export function Sidebar() {
         </nav>
 
         {/* Bottom Demo Reset & User Profile Card */}
-        <div className="space-y-2 border-t border-[var(--border)] p-3">
+        <div className="shrink-0 space-y-2 overflow-hidden border-t border-[var(--border)] p-3">
           <button
             type="button"
             onClick={handleReset}
             title="Reset Demo Data"
-            className="flex h-9 w-full items-center gap-3 rounded-xl px-3 text-xs font-medium text-[var(--sidebar-muted)] transition-colors hover:bg-[var(--row-hover)] hover:text-[var(--sidebar-text)]"
+            className="flex h-9 w-full min-w-0 items-center gap-3 overflow-hidden rounded-xl px-3 text-xs font-medium text-[var(--sidebar-muted)] transition-colors hover:bg-[var(--row-hover)] hover:text-[var(--sidebar-text)]"
           >
             <RotateCcw className="h-4 w-4 shrink-0" strokeWidth={1.5} />
             <motion.span
               animate={{ opacity: expanded ? 1 : 0 }}
               transition={{ duration: 0.15 }}
-              className="whitespace-nowrap"
+              className="min-w-0 truncate"
             >
               Reset Demo Data
             </motion.span>

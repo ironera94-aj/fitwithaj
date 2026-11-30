@@ -1,5 +1,6 @@
-import { createContext, useContext } from 'react';
+import { createContext, useContext, useEffect } from 'react';
 import { useLocalStorage } from '../hooks/useLocalStorage';
+import { loadDevanagariFont } from '../fonts';
 import { en } from '../i18n/translations/en';
 import { hi } from '../i18n/translations/hi';
 import { mr } from '../i18n/translations/mr';
@@ -9,6 +10,12 @@ const LanguageContext = createContext(null);
 
 export function LanguageProvider({ children }) {
   const [lang, setLang] = useLocalStorage('fitwithaj_lang', 'en');
+
+  useEffect(() => {
+    if (lang === 'hi' || lang === 'mr') {
+      loadDevanagariFont();
+    }
+  }, [lang]);
 
   const t = (path, fallback) => {
     const dict = DICTIONARIES[lang] || en;

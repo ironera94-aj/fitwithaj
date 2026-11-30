@@ -4,19 +4,23 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
+  html {
+    font-size: var(--base-font-size, 16px);
+  }
+
   body {
-    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: var(--font-body, 'Inter', system-ui, sans-serif);
     font-variant-numeric: tabular-nums;
   }
 
   h1, h2, h3, h4, .font-heading {
-    font-family: 'Poppins', 'Inter', system-ui, sans-serif;
+    font-family: var(--font-display, 'Poppins', 'Inter', system-ui, sans-serif);
   }
 
   /* Prevent iOS auto-zoom on form focus by keeping mobile inputs >= 16px */
   @media (max-width: 640px) {
     input, select, textarea {
-      font-size: 16px !important;
+      font-size: max(16px, 1rem) !important;
     }
   }
 }
@@ -96,7 +100,98 @@
     radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.04) 0%, transparent 45%);
 }
 
+/* Global Themed Scrollbar System */
+html:not([data-scrollbar-style='hidden']) * {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track, transparent);
+}
+
+html:not([data-scrollbar-style='hidden']) ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+html:not([data-scrollbar-style='hidden']) ::-webkit-scrollbar-track {
+  background: var(--scrollbar-track, transparent);
+}
+
+html:not([data-scrollbar-style='hidden']) ::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+  transition: background-color 200ms ease;
+}
+
+html:not([data-scrollbar-style='hidden']) ::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+html:not([data-scrollbar-style='hidden']) ::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+html:not([data-scrollbar-style='hidden']) ::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Hidden Scrollbar Style */
+html[data-scrollbar-style='hidden'] * {
+  scrollbar-width: none;
+}
+
+html[data-scrollbar-style='hidden'] ::-webkit-scrollbar {
+  display: none;
+}
+
+/* Sidebar Thin Auto-Hiding Scrollbar (Desktop Pointer Devices) */
+@media (hover: hover) and (pointer: fine) {
+  html[data-scrollbar-style='auto-hide'] .sidebar-scroll {
+    scrollbar-color: transparent transparent;
+    transition: scrollbar-color 200ms ease;
+  }
+
+  html[data-scrollbar-style='auto-hide'] .sidebar-root:hover .sidebar-scroll,
+  html[data-scrollbar-style='auto-hide'] .sidebar-scroll.is-scrolling {
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
+
+  html[data-scrollbar-style='auto-hide'] .sidebar-scroll::-webkit-scrollbar-thumb {
+    background: transparent;
+    transition: background-color 200ms ease;
+  }
+
+  html[data-scrollbar-style='auto-hide'] .sidebar-root:hover .sidebar-scroll::-webkit-scrollbar-thumb,
+  html[data-scrollbar-style='auto-hide'] .sidebar-scroll.is-scrolling::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+
+  html[data-scrollbar-style='auto-hide'] .sidebar-scroll::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-thumb-hover);
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+}
+
 @media print {
+  html {
+    font-size: 14px !important;
+  }
+  body {
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
+  }
+  .invoice-sheet,
+  .invoice-sheet * {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
+  }
   .no-print {
     display: none !important;
   }

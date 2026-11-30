@@ -1,5 +1,5 @@
 import { useMemo, useState, useRef, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   Search,
   Bell,
@@ -7,6 +7,11 @@ import {
   Sun,
   LogOut,
   AlertTriangle,
+  Palette,
+  PanelLeftOpen,
+  PanelLeftClose,
+  Pin,
+  PinOff,
 } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
@@ -20,6 +25,7 @@ import {
   getTodayISO,
 } from '../../utils/dateUtils';
 import { Avatar } from '../ui/Avatar';
+import { BrandLogo } from '../ui/BrandLogo';
 
 function getGreetingKey() {
   const hour = new Date().getHours();
@@ -34,7 +40,13 @@ const LANGS = [
   { code: 'mr', label: 'म' },
 ];
 
-export function TopBar({ onOpenSearch }) {
+export function TopBar({
+  onOpenSearch,
+  sidebarOpen = true,
+  onToggleSidebar,
+  sidebarAutoHide = false,
+  onToggleSidebarMode,
+}) {
   const navigate = useNavigate();
   const { activeTheme, toggleTheme } = useTheme();
   const { session, logout } = useAuth();
@@ -75,18 +87,79 @@ export function TopBar({ onOpenSearch }) {
   };
 
   return (
-    <header className="no-print safe-area-top sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-[var(--border)] bg-[var(--surface-solid)] px-4 sm:px-6 lg:px-8">
-      {/* Greeting + Date */}
-      <div className="min-w-0">
-        <p className="theme-display truncate text-sm font-semibold text-[var(--text)] sm:text-base">
-          {t(getGreetingKey())},{' '}
-          <span className="text-[var(--accent)]">
-            {session?.displayName || 'Aj'}
-          </span>
-        </p>
-        <p className="text-[11px] font-medium text-[var(--text-muted)] tabular-nums">
-          {todayFormatted} · {session?.role || 'Admin'}
-        </p>
+    <header className="no-print safe-area-top sticky top-0 z-40 flex h-16 w-full items-center justify-between gap-4 border-b border-[var(--border)] bg-[var(--surface-solid)] px-4 sm:px-6 lg:pr-8 lg:pl-0">
+      {/* Left: Logo + Sidebar Controls aligned to 240px sidebar rail + Greeting */}
+      <div className="flex h-full min-w-0 items-center gap-3 lg:gap-0">
+        <div className="flex h-full shrink-0 items-center justify-between gap-2 lg:w-[240px] lg:border-r lg:border-[var(--border)] lg:px-3">
+          <Link
+            to="/"
+            aria-label="Go to Dashboard"
+            title="Go to Dashboard"
+            className="inline-flex min-h-[44px] min-w-0 shrink-0 items-center rounded-xl transition-opacity hover:opacity-90"
+          >
+            <BrandLogo variant="full" size={30} className="hidden lg:inline-flex" />
+            <BrandLogo variant="icon" size={32} className="lg:hidden" />
+          </Link>
+
+          {/* Sidebar Manual/Auto-hide & Show/Hide buttons aligned along sidebar edge */}
+          <div className="hidden shrink-0 items-center gap-1 lg:flex">
+            {onToggleSidebarMode && (
+              <button
+                type="button"
+                onClick={onToggleSidebarMode}
+                aria-label={
+                  sidebarAutoHide
+                    ? 'Switch sidebar to Manual mode'
+                    : 'Switch sidebar to Auto-hide mode'
+                }
+                title={
+                  sidebarAutoHide
+                    ? 'Sidebar: Auto-hide on hover (click for Manual)'
+                    : 'Sidebar: Manual (click for Auto-hide)'
+                }
+                className={`inline-flex h-8 items-center gap-1 rounded-lg border px-2 text-[11px] font-semibold transition-colors ${
+                  sidebarAutoHide
+                    ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                    : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:border-[var(--accent)] hover:text-[var(--text)]'
+                }`}
+              >
+                {sidebarAutoHide ? (
+                  <PinOff className="h-3.5 w-3.5" strokeWidth={1.5} />
+                ) : (
+                  <Pin className="h-3.5 w-3.5" strokeWidth={1.5} />
+                )}
+                <span>{sidebarAutoHide ? 'Auto' : 'Pin'}</span>
+              </button>
+            )}
+            {onToggleSidebar && !sidebarAutoHide && (
+              <button
+                type="button"
+                onClick={onToggleSidebar}
+                aria-label={sidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
+                title={sidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--text)]"
+              >
+                {sidebarOpen ? (
+                  <PanelLeftClose className="h-4 w-4" strokeWidth={1.5} />
+                ) : (
+                  <PanelLeftOpen className="h-4 w-4" strokeWidth={1.5} />
+                )}
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className="min-w-0 lg:pl-8">
+          <p className="theme-display truncate text-sm font-semibold text-[var(--text)] sm:text-base">
+            {t(getGreetingKey())},{' '}
+            <span className="text-[var(--accent)]">
+              {session?.displayName || 'Aj'}
+            </span>
+          </p>
+          <p className="text-[11px] font-medium text-[var(--text-muted)] tabular-nums">
+            {todayFormatted} · {session?.role || 'Admin'}
+          </p>
+        </div>
       </div>
 
       {/* Right Controls */}
@@ -193,7 +266,7 @@ export function TopBar({ onOpenSearch }) {
         <button
           type="button"
           onClick={toggleTheme}
-          className="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--accent)] transition-colors hover:bg-[var(--row-hover)]"
+          className="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--accent)] transition-colors hover:bg-[var(--row-hover)]"
           aria-label="Toggle color theme"
           title={
             activeTheme.isDark ? 'Switch to light mode' : 'Switch to dark mode'
@@ -205,6 +278,16 @@ export function TopBar({ onOpenSearch }) {
             <Moon className="h-4.5 w-4.5" strokeWidth={1.5} />
           )}
         </button>
+
+        {/* More appearance options */}
+        <Link
+          to="/settings/appearance"
+          className="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] transition-colors hover:bg-[var(--row-hover)] hover:text-[var(--accent)]"
+          aria-label="More appearance options"
+          title="More appearance options"
+        >
+          <Palette className="h-4.5 w-4.5" strokeWidth={1.5} />
+        </Link>
 
         {/* Mobile/Quick Logout */}
         <button

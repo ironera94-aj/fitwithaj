@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#0A0A0F" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://images.unsplash.com; connect-src 'self';"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://images.unsplash.com; connect-src 'self';"
     />
     <meta name="description" content="FitWithAj — Gym management suite for members, plans, attendance, payments, and classes." />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -14,13 +14,52 @@
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="apple-touch-icon" href="./icon-192.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=Poppins:wght@600;700;800&display=swap"
-      rel="stylesheet"
-    />
     <title>FitWithAj</title>
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem('fitwithaj-appearance');
+          var app = raw ? JSON.parse(raw) : {};
+          var theme = app.theme || 'dark';
+          if (theme === 'auto') {
+            theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          }
+          var darkThemes = ['dark', 'obsidian-gold', 'midnight-platinum', 'emerald-luxe'];
+          var premiumThemes = ['obsidian-gold', 'midnight-platinum', 'emerald-luxe'];
+          var root = document.documentElement;
+          if (theme === 'custom' && app._cachedCustomTokens) {
+            root.setAttribute('data-theme', 'custom');
+            root.setAttribute('data-theme-tier', 'standard');
+            if (app._cachedCustomIsDark) root.classList.add('dark');
+            Object.keys(app._cachedCustomTokens).forEach(function (k) {
+              root.style.setProperty(k, app._cachedCustomTokens[k]);
+            });
+            var tc = document.querySelector('meta[name="theme-color"]');
+            if (tc && app._cachedCustomTokens['--bg']) {
+              tc.setAttribute('content', app._cachedCustomTokens['--bg']);
+            }
+          } else {
+            root.setAttribute('data-theme', theme);
+            root.setAttribute('data-theme-tier', premiumThemes.indexOf(theme) !== -1 ? 'premium' : 'standard');
+            if (darkThemes.indexOf(theme) !== -1) root.classList.add('dark');
+          }
+          if (app.highContrast) root.setAttribute('data-high-contrast', 'true');
+          if (app.reduceMotion) root.setAttribute('data-reduce-motion', 'true');
+          root.setAttribute('data-scrollbar-style', app.scrollbarStyle || 'auto-hide');
+          if (app.fontSize) root.style.setProperty('--base-font-size', app.fontSize + 'px');
+          var brRaw = localStorage.getItem('fitwithaj-branding');
+          if (brRaw) {
+            var br = JSON.parse(brRaw);
+            if (br && br.iconLogo) {
+              var fav = document.querySelector('link[rel="icon"]');
+              var appIcon = document.querySelector('link[rel="apple-touch-icon"]');
+              if (fav) fav.setAttribute('href', br.iconLogo);
+              if (appIcon) appIcon.setAttribute('href', br.iconLogo);
+            }
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body class="bg-slate-50 text-slate-900 antialiased dark:bg-[#0A0A0F] dark:text-slate-100">
     <div id="root"></div>

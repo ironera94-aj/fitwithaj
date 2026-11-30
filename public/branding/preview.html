@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FitWithAj — Logo Concepts Preview</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: #0B0B0F;
+      color: #F8FAFC;
+      padding: 32px 24px 64px;
+      line-height: 1.5;
+    }
+    .container { max-width: 1280px; margin: 0 auto; }
+    header {
+      margin-bottom: 36px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding-bottom: 20px;
+    }
+    header h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
+    header p { color: #94A3B8; font-size: 14px; margin-top: 6px; }
+    .concept {
+      background: #14141B;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 20px;
+      padding: 24px;
+      margin-bottom: 32px;
+    }
+    .concept-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .concept-head h2 { font-size: 20px; font-weight: 700; color: #C6FF3D; }
+    .concept-head span { font-size: 13px; color: #94A3B8; }
+    .bg-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .swatch-box {
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .bg-dark { background: #0B0B0F; color: #FFFFFF; --accent: #C6FF3D; --muted: #94A3B8; --badge-bg: #181820; --badge-fg: #FFFFFF; --badge-accent: #C6FF3D; }
+    .bg-light { background: #FFFFFF; color: #0B0B0F; --accent: #74A800; --muted: #475569; --badge-bg: #0B0B0F; --badge-fg: #FFFFFF; --badge-accent: #C6FF3D; border-color: #E2E8F0; }
+    .bg-lime { background: #C6FF3D; color: #0B0B0F; --accent: #0B0B0F; --muted: #1E293B; --badge-bg: #0B0B0F; --badge-fg: #FFFFFF; --badge-accent: #C6FF3D; }
+    .bg-gold { background: #D4AF37; color: #0B0B0F; --accent: #0B0B0F; --muted: #27200B; --badge-bg: #0B0B0F; --badge-fg: #FFFFFF; --badge-accent: #D4AF37; }
+    .swatch-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      opacity: 0.7;
+    }
+    .size-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .size-tag {
+      font-size: 10px;
+      font-weight: 600;
+      opacity: 0.65;
+      min-width: 54px;
+    }
+    .wordmark-lg { width: 100%; max-width: 240px; height: auto; }
+    .wordmark-md { width: 150px; height: auto; }
+    .icon-lg { width: 64px; height: 64px; }
+    .icon-md { width: 32px; height: 32px; }
+    .icon-fav { width: 16px; height: 16px; }
+    .icons-strip {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>FitWithAj — 4 Logo Concept Directions</h1>
+      <p>Outlined geometric sans wordmark (font-independent), 3 colors max, theme-aware via <code>currentColor</code> &amp; CSS variables, tested on Dark, Light, Lime, and Gold backgrounds at Large, Medium, and 16×16 Favicon sizes.</p>
+    </header>
+
+    <!-- Reusable Outlined Wordmark Definition -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <defs>
+        <g id="fitwithaj-wordmark">
+          <!-- Fit (bold) -->
+          <path fill="currentColor" d="M236 66h46v13h-32v16h26v12h-26v27h-14V66zm58-1h13v12h-13V65zm0 21h13v48h-13V86zm26-14h13v14h13v11h-13v22c0 4 2 5 7 5h6v10h-9c-12 0-17-5-17-16V97h-7V86h7V72z"/>
+          <!-- With (light) -->
+          <path fill="var(--muted, #94A3B8)" d="M362 66h8l13 50 13-50h8l13 50 13-50h8l-17 68h-8l-13-50-13 50h-8L362 66zm86 0h8v8h-8v-8zm0 20h8v48h-8V86zm22-14h8v14h12v7h-12v28c0 4 2 6 7 6h5v7h-7c-9 0-13-5-13-13V93h-7v-7h7V72zm31-6h8v26c4-5 10-8 17-8 11 0 17 7 17 19v31h-8v-30c0-8-4-13-12-13s-14 6-14 15v28h-8V66z"/>
+          <!-- Aj (bold accent) -->
+          <path fill="var(--accent, #C6FF3D)" d="M562 134l25-68h15l25 68h-14l-6-17h-25l-6 17h-14zm24-29h17l-8.5-24-8.5 24zm54-40h13v12h-13V65zm0 21h13v46c0 12-7 18-19 18h-7v-11h5c6 0 8-3 8-9V86z"/>
+        </g>
+      </defs>
+    </svg>
+
+    <div id="concepts"></div>
+  </div>
+
+  <script>
+    const CONCEPTS = [
+      {
+        id: 'monogram',
+        title: '1. Monogram — Barbell "A"',
+        desc: 'Bold "A" whose crossbar is a barbell with plates at both ends, inside a rounded square.',
+        iconBody: `
+          <rect x="48" y="48" width="416" height="416" rx="96" fill="var(--badge-bg, #0B0B0F)"/>
+          <path fill="var(--badge-fg, #FFFFFF)" d="M234 114h44l94 268h-44l-72-214-72 214h-44l94-268z"/>
+          <rect x="114" y="270" width="284" height="28" rx="8" fill="var(--badge-accent, #C6FF3D)"/>
+          <rect x="116" y="236" width="26" height="96" rx="8" fill="var(--badge-accent, #C6FF3D)"/>
+          <rect x="370" y="236" width="26" height="96" rx="8" fill="var(--badge-accent, #C6FF3D)"/>
+          <rect x="88" y="250" width="20" height="68" rx="6" fill="var(--badge-accent, #C6FF3D)"/>
+          <rect x="404" y="250" width="20" height="68" rx="6" fill="var(--badge-accent, #C6FF3D)"/>
+        `
+      },
+      {
+        id: 'dumbbell',
+        title: '2. Dumbbell + Wordmark',
+        desc: 'Minimal geometric dumbbell icon next to the outlined FitWithAj wordmark.',
+        iconBody: `
+          <rect x="48" y="48" width="416" height="416" rx="96" fill="var(--badge-bg, #0B0B0F)"/>
+          <rect x="156" y="240" width="200" height="32" rx="10" fill="var(--badge-fg, #FFFFFF)"/>
+          <rect x="124" y="168" width="38" height="176" rx="12" fill="var(--badge-accent, #C6FF3D)"/>
+          <rect x="350" y="168" width="38" height="176" rx="12" fill="var(--badge-accent, #C6FF3D)"/>
+          <rect x="86" y="196" width="28" height="120" rx="10" fill="var(--badge-fg, #FFFFFF)"/>
+          <rect x="398" y="196" width="28" height="120" rx="10" fill="var(--badge-fg, #FFFFFF)"/>
+        `
+      },
+      {
+        id: 'shield',
+        title: '3. Shield / Emblem — Bolt + "AJ"',
+        desc: 'Badge shield with an energetic lightning bolt and bold outlined "AJ" monogram.',
+        iconBody: `
+          <path fill="var(--badge-bg, #0B0B0F)" d="M256 52l168 58v134c0 98-72 168-168 216-96-48-168-118-168-216V110l168-58z"/>
+          <path fill="var(--badge-accent, #C6FF3D)" d="M276 104l-64 112h48l-20 82 76-114h-48l8-80z"/>
+          <path fill="var(--badge-fg, #FFFFFF)" d="M180 390l24-66h16l24 66h-15l-5-15h-24l-5 15h-15zm23-27h18l-9-24-9 24zm69-39h15v46c0 16-9 24-25 24h-8v-13h6c8 0 12-4 12-12v-45z"/>
+        `
+      },
+      {
+        id: 'abstract',
+        title: '4. Abstract — Overhead Lifter',
+        desc: 'Person lifting overhead formed from simple geometric shapes inside a circle.',
+        iconBody: `
+          <circle cx="256" cy="256" r="208" fill="var(--badge-bg, #0B0B0F)"/>
+          <circle cx="256" cy="194" r="28" fill="var(--badge-fg, #FFFFFF)"/>
+          <path fill="var(--badge-fg, #FFFFFF)" d="M222 238h68l-14 114h-40l-14-114z"/>
+          <path fill="none" stroke="var(--badge-fg, #FFFFFF)" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" d="M224 246L164 152M288 246l60-94"/>
+          <rect x="116" y="132" width="280" height="22" rx="11" fill="var(--badge-accent, #C6FF3D)"/>
+          <rect x="100" y="110" width="28" height="66" rx="10" fill="var(--badge-accent, #C6FF3D)"/>
+          <rect x="384" y="110" width="28" height="66" rx="10" fill="var(--badge-accent, #C6FF3D)"/>
+        `
+      }
+    ];
+
+    const BGS = [
+      { cls: 'bg-dark', name: 'Dark (#0B0B0F)' },
+      { cls: 'bg-light', name: 'Light (#FFFFFF)' },
+      { cls: 'bg-lime', name: 'Lime (#C6FF3D)' },
+      { cls: 'bg-gold', name: 'Gold (#D4AF37)' },
+    ];
+
+    const root = document.getElementById('concepts');
+    root.innerHTML = CONCEPTS.map(c => `
+      <section class="concept">
+        <div class="concept-head">
+          <h2>${c.title}</h2>
+          <span>${c.desc}</span>
+        </div>
+        <div class="bg-grid">
+          ${BGS.map(bg => `
+            <div class="swatch-box ${bg.cls}">
+              <div class="swatch-label">${bg.name}</div>
+              <div class="size-row">
+                <span class="size-tag">Large</span>
+                <svg class="wordmark-lg" viewBox="0 0 720 200" xmlns="http://www.w3.org/2000/svg">
+                  <g transform="translate(36, 20) scale(0.3125)">${c.iconBody}</g>
+                  <use href="#fitwithaj-wordmark" />
+                </svg>
+              </div>
+              <div class="size-row">
+                <span class="size-tag">Medium</span>
+                <svg class="wordmark-md" viewBox="0 0 720 200" xmlns="http://www.w3.org/2000/svg">
+                  <g transform="translate(36, 20) scale(0.3125)">${c.iconBody}</g>
+                  <use href="#fitwithaj-wordmark" />
+                </svg>
+              </div>
+              <div class="size-row">
+                <span class="size-tag">Icons</span>
+                <div class="icons-strip">
+                  <svg class="icon-lg" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" title="64px">${c.iconBody}</svg>
+                  <svg class="icon-md" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" title="32px">${c.iconBody}</svg>
+                  <svg class="icon-fav" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" title="16px Favicon">${c.iconBody}</svg>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </section>
+    `).join('');
+  </script>
+</body>
+</html>

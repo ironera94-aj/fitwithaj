@@ -2,10 +2,29 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'vite'
 
+function preloadMainFontPlugin() {
+  return {
+    name: 'preload-main-font',
+    enforce: 'post',
+    generateBundle(_, bundle) {
+      const fontAsset = Object.keys(bundle).find(
+        (key) => key.includes('inter-latin-wght-normal') && key.endsWith('.woff2')
+      )
+      const htmlAsset = bundle['index.html']
+      if (!fontAsset || !htmlAsset || typeof htmlAsset.source !== 'string') return
+      const href = `/fitwithaj/${fontAsset.replace(/^\/+/, '')}`
+      htmlAsset.source = htmlAsset.source.replace(
+        '</head>',
+        `    <link rel="preload" as="font" type="font/woff2" href="${href}" crossorigin />\n  </head>`
+      )
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   base: '/fitwithaj/',
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), preloadMainFontPlugin()],
   build: {
     rolldownOptions: {
       output: {

@@ -413,8 +413,10 @@ export function createSeedData() {
 
   const gymSettings = {
     gymName: 'FitWithAj',
+    tagline: 'Train Hard. Track Smart.',
     address: '2nd Floor, Fitness Hub, Indiranagar, Bengaluru 560038',
     phone: '9876501234',
+    email: 'hello@fitwithaj.in',
     upiId: 'fitwithaj@upi',
     invoiceFooter: 'Thank you for training with FitWithAj! Stay strong.',
   };

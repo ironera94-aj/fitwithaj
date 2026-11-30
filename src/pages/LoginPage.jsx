@@ -15,14 +15,16 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
+import { useGym } from '../context/GymContext';
 import { useToast } from '../context/ToastContext';
-import { FitWithAjLogo } from '../components/ui/FitWithAjLogo';
+import { BrandLogo } from '../components/ui/BrandLogo';
 
 const ROLES = ['Admin', 'Receptionist'];
 
 export function LoginPage() {
   const { session, login } = useAuth();
   const { activeTheme, toggleTheme } = useTheme();
+  const { gymSettings } = useGym();
   const { showToast } = useToast();
   const navigate = useNavigate();
   const location = useLocation();
@@ -86,11 +88,7 @@ export function LoginPage() {
         <div className="login-grid-texture pointer-events-none absolute inset-0 opacity-60" />
 
         <div className="relative z-10 inline-flex w-fit items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--row-hover)] px-4 py-2">
-          <FitWithAjLogo size={36} />
-          <span className="font-heading text-lg font-bold tracking-tight text-[var(--sidebar-text)]">
-            Fit<span className="font-light text-[var(--sidebar-muted)]">With</span>
-            <span className="text-[var(--accent)]">Aj</span>
-          </span>
+          <BrandLogo variant="full" surface="dark" size={36} />
         </div>
 
         <div className="relative z-10 max-w-xl">
@@ -99,9 +97,7 @@ export function LoginPage() {
             Gym Operations Suite
           </span>
           <h1 className="theme-display mt-5 text-5xl leading-[1.1] font-bold tracking-tight text-[var(--sidebar-text)] xl:text-6xl">
-            Train Hard.
-            <br />
-            <span className="text-[var(--accent)]">Track Smart.</span>
+            {gymSettings?.tagline || 'Train Hard. Track Smart.'}
           </h1>
           <p className="mt-5 max-w-md text-base leading-relaxed text-[var(--sidebar-muted)]">
             Manage members, plans, attendance and payments, all in one place.
@@ -149,12 +145,7 @@ export function LoginPage() {
             }`}
           >
             <div className="mb-6 flex items-center gap-3">
-              <FitWithAjLogo size={40} />
-              <span className="font-heading text-2xl font-bold tracking-tight text-[var(--text)]">
-                Fit
-                <span className="font-light text-[var(--text-muted)]">With</span>
-                <span className="text-[var(--accent)]">Aj</span>
-              </span>
+              <BrandLogo variant="full" size={40} />
             </div>
 
             <h2 className="theme-display text-2xl font-bold tracking-tight text-[var(--text)]">

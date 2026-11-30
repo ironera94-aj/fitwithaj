@@ -2,7 +2,10 @@ export function PageHeader({ title, subtitle, actions }) {
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <h2 className="theme-display text-2xl font-semibold tracking-tight text-[var(--text)] sm:text-3xl">
+        <h2
+          className="theme-display font-semibold tracking-tight text-[var(--text)]"
+          style={{ fontSize: 'calc(1.375rem * var(--heading-scale, 1.15))' }}
+        >
           {title}
         </h2>
         {subtitle && (

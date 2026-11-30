@@ -11,7 +11,8 @@ export function Card({
 }) {
   const content = (
     <div
-      className={`theme-card rounded-2xl text-[var(--text)] ${
+      style={{ borderRadius: 'var(--radius, 12px)' }}
+      className={`theme-card text-[var(--text)] ${
         gradientBorder ? 'relative overflow-hidden' : ''
       } ${className}`}
     >

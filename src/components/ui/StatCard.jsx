@@ -56,7 +56,11 @@ export function StatCard({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.34, delay, ease: [0.16, 1, 0.3, 1] }}
       whileTap={{ scale: 0.985 }}
-      className={`theme-card group relative flex h-full w-full flex-col justify-between overflow-hidden rounded-2xl p-5 text-left transition-all duration-300 focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:outline-none ${
+      style={{
+        borderRadius: 'var(--radius, 12px)',
+        padding: 'var(--card-padding, 1.25rem)',
+      }}
+      className={`theme-card group relative flex h-full w-full flex-col justify-between overflow-hidden text-left transition-all duration-300 focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:outline-none ${
         isSelected ? 'ring-2 ring-[var(--accent)]' : ''
       }`}
     >

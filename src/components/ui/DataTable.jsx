@@ -24,16 +24,26 @@ export const DataTable = memo(function DataTable({
 
   return (
     <div className="space-y-4">
-      {/* Desktop Table — zebra-free, hairline dividers, generous row height */}
-      <div className="theme-card hidden overflow-hidden rounded-2xl md:block">
+      {/* Desktop Table — zebra-free, hairline dividers, density-aware row height */}
+      <div
+        style={{ borderRadius: 'var(--radius, 12px)' }}
+        className="theme-card hidden overflow-hidden md:block"
+      >
         <div className="max-h-[600px] overflow-auto">
-          <table className="w-full text-left text-sm">
+          <table
+            className="w-full text-left"
+            style={{ fontSize: 'calc(0.875rem * var(--table-scale, 1))' }}
+          >
             <thead className="sticky top-0 z-10 border-b border-[var(--border)] bg-[var(--surface-solid)] text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
               <tr>
                 {columns.map((col) => (
                   <th
                     key={col.key}
-                    className={`px-5 py-4 ${col.headerClassName || ''}`}
+                    style={{
+                      paddingTop: 'var(--row-height, 1rem)',
+                      paddingBottom: 'var(--row-height, 1rem)',
+                    }}
+                    className={`px-5 ${col.headerClassName || ''}`}
                   >
                     {col.header}
                   </th>
@@ -52,7 +62,11 @@ export const DataTable = memo(function DataTable({
                   {columns.map((col) => (
                     <td
                       key={col.key}
-                      className={`px-5 py-4 text-[var(--text)] ${col.cellClassName || ''}`}
+                      style={{
+                        paddingTop: 'var(--row-height, 1rem)',
+                        paddingBottom: 'var(--row-height, 1rem)',
+                      }}
+                      className={`px-5 text-[var(--text)] ${col.cellClassName || ''}`}
                     >
                       {col.render(row)}
                     </td>

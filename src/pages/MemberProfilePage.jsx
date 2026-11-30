@@ -27,6 +27,7 @@ import {
   Crown,
 } from 'lucide-react';
 import { useGym } from '../context/GymContext';
+import { useBranding } from '../context/BrandingContext';
 import { useToast } from '../context/ToastContext';
 import {
   addDaysISO,
@@ -95,6 +96,7 @@ export function MemberProfilePage() {
     freezeMembership,
     unfreezeMembership,
   } = useGym();
+  const { branding } = useBranding();
   const { showToast } = useToast();
 
   const fileInputRef = useRef(null);
@@ -193,20 +195,26 @@ export function MemberProfilePage() {
     canvas.height = 400;
     const ctx = canvas.getContext('2d');
 
+    const accentHex =
+      getComputedStyle(document.documentElement)
+        .getPropertyValue('--accent')
+        .trim() || '#C6FF3D';
+
     ctx.fillStyle = '#0A0A0F';
     ctx.fillRect(0, 0, 680, 400);
 
-    ctx.strokeStyle = '#C6FF3D';
+    ctx.strokeStyle = accentHex;
     ctx.lineWidth = 4;
     ctx.strokeRect(12, 12, 656, 376);
 
-    ctx.fillStyle = '#C6FF3D';
+    const headerX = branding.iconLogo ? 96 : 36;
+    ctx.fillStyle = accentHex;
     ctx.font = 'bold 26px sans-serif';
-    ctx.fillText(gymSettings?.gymName || 'FitWithAj', 36, 56);
+    ctx.fillText(gymSettings?.gymName || 'FitWithAj', headerX, 56);
 
     ctx.fillStyle = '#94A3B8';
     ctx.font = '14px sans-serif';
-    ctx.fillText('OFFICIAL MEMBER ID CARD', 36, 80);
+    ctx.fillText('OFFICIAL MEMBER ID CARD', headerX, 80);
 
     ctx.fillStyle = '#FFFFFF';
     ctx.font = 'bold 28px sans-serif';
@@ -243,20 +251,34 @@ export function MemberProfilePage() {
       qrImg.src = url;
     };
 
-    if (member.photoBase64) {
-      const photo = new Image();
-      photo.onload = () => {
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(552, 62, 32, 0, Math.PI * 2);
-        ctx.clip();
-        ctx.drawImage(photo, 520, 30, 64, 64);
-        ctx.restore();
+    const drawRestAndExport = () => {
+      if (member.photoBase64) {
+        const photo = new Image();
+        photo.onload = () => {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(552, 62, 32, 0, Math.PI * 2);
+          ctx.clip();
+          ctx.drawImage(photo, 520, 30, 64, 64);
+          ctx.restore();
+          finishExport();
+        };
+        photo.src = member.photoBase64;
+      } else {
         finishExport();
+      }
+    };
+
+    if (branding.iconLogo) {
+      const iconImg = new Image();
+      iconImg.onload = () => {
+        ctx.drawImage(iconImg, 36, 34, 48, 48);
+        drawRestAndExport();
       };
-      photo.src = member.photoBase64;
+      iconImg.onerror = drawRestAndExport;
+      iconImg.src = branding.iconLogo;
     } else {
-      finishExport();
+      drawRestAndExport();
     }
   };
 

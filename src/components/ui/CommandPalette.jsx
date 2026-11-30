@@ -17,6 +17,8 @@ import {
   ShieldCheck,
   KeyRound,
   Settings,
+  Palette,
+  Sparkles,
   ArrowRight,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -40,6 +42,8 @@ const PAGES = [
   { label: 'Trainers & Classes', to: '/trainers-classes', icon: Dumbbell },
   { label: 'Audit Log', to: '/audit-log', icon: ShieldCheck, adminOnly: true },
   { label: 'Settings & Backup', to: '/settings', icon: Settings },
+  { label: 'Appearance Settings', to: '/settings/appearance', icon: Palette },
+  { label: 'Branding & Logo', to: '/settings/branding', icon: Sparkles },
   { label: 'Change Password', to: '/change-password', icon: KeyRound },
 ];
 

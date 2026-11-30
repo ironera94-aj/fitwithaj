@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Download,
   Upload,
@@ -9,6 +10,7 @@ import {
   Palette,
   Check,
   Sparkles,
+  SlidersHorizontal,
 } from 'lucide-react';
 import { useGym } from '../context/GymContext';
 import {
@@ -16,6 +18,7 @@ import {
   STANDARD_THEMES,
   PREMIUM_THEMES,
 } from '../context/ThemeContext';
+import { useBranding } from '../context/BrandingContext';
 import { useToast } from '../context/ToastContext';
 import { getTodayISO } from '../utils/dateUtils';
 import { PageHeader } from '../components/ui/PageHeader';
@@ -40,6 +43,7 @@ export function SettingsPage() {
     importAllData,
   } = useGym();
   const { theme, setTheme } = useTheme();
+  const { branding, importBranding } = useBranding();
   const { showToast } = useToast();
 
   const fileInputRef = useRef(null);
@@ -65,7 +69,10 @@ export function SettingsPage() {
   };
 
   const handleExportJSON = () => {
-    const payload = exportAllData();
+    const payload = {
+      ...exportAllData(),
+      branding,
+    };
     const json = JSON.stringify(payload, null, 2);
     const blob = new Blob([json], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -118,6 +125,9 @@ export function SettingsPage() {
     if (!pendingImport) return;
     const res = importAllData(pendingImport);
     if (res.ok) {
+      if (pendingImport.branding) {
+        importBranding(pendingImport.branding);
+      }
       showToast('All data restored from JSON backup.');
     } else {
       showToast(res.error, 'error');
@@ -134,15 +144,33 @@ export function SettingsPage() {
 
       {/* Theme Picker */}
       <Card className="p-6" gradientBorder animate>
-        <div className="mb-5 flex items-center gap-2">
-          <Palette className="h-5 w-5 text-[var(--accent)]" strokeWidth={1.5} />
-          <div>
-            <h3 className="theme-display text-base font-semibold text-[var(--text)]">
-              Appearance & Themes
-            </h3>
-            <p className="text-xs text-[var(--text-muted)]">
-              Select a Standard theme or switch to the Premium luxury collection.
-            </p>
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Palette className="h-5 w-5 text-[var(--accent)]" strokeWidth={1.5} />
+            <div>
+              <h3 className="theme-display text-base font-semibold text-[var(--text)]">
+                Appearance & Themes
+              </h3>
+              <p className="text-xs text-[var(--text-muted)]">
+                Select a Standard theme or switch to the Premium luxury collection.
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              to="/settings/branding"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 text-xs font-semibold text-[var(--text)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            >
+              <Sparkles className="h-4 w-4" strokeWidth={1.5} />
+              Logo & Brand Color
+            </Link>
+            <Link
+              to="/settings/appearance"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 text-xs font-semibold text-[var(--text)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            >
+              <SlidersHorizontal className="h-4 w-4" strokeWidth={1.5} />
+              More appearance options
+            </Link>
           </div>
         </div>
 

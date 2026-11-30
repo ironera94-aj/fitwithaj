@@ -1,0 +1,3 @@
+import './css/nunito.css';
+import '@fontsource/lato/latin-400.css';
+import '@fontsource/lato/latin-700.css';

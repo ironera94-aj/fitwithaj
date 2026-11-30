@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import '../fonts/css/inter.css';
 import { jsPDF } from 'jspdf';
 import { QRCodeSVG } from 'qrcode.react';
 import {
@@ -11,7 +12,10 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { useGym } from '../context/GymContext';
+import { useBranding } from '../context/BrandingContext';
+import { useTheme } from '../context/ThemeContext';
 import { useToast } from '../context/ToastContext';
+import { hexToRgb } from '../utils/brandTheme';
 import { formatDateDDMMYYYY } from '../utils/dateUtils';
 import { formatINR } from '../utils/formatters';
 import { PageHeader } from '../components/ui/PageHeader';
@@ -21,6 +25,8 @@ import { EmptyState } from '../components/ui/EmptyState';
 export function InvoicePage() {
   const { id } = useParams();
   const { payments, members, plans, gymSettings } = useGym();
+  const { branding } = useBranding();
+  const { activeTheme } = useTheme();
   const { showToast } = useToast();
 
   const paymentIndex = payments.findIndex((p) => p.id === id);
@@ -71,15 +77,32 @@ export function InvoicePage() {
 
   const handleDownloadPDF = () => {
     const doc = new jsPDF();
+    const accentRgb = hexToRgb(activeTheme?.accent || '#0F172A');
+    let textX = 20;
+
+    if (branding.mainLogo) {
+      try {
+        doc.addImage(branding.mainLogo, 'PNG', 20, 14, 24, 24);
+        textX = 48;
+      } catch {
+        // Fallback to text-only header if image format cannot be embedded
+      }
+    }
+
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(20);
-    doc.text(gymSettings.gymName || 'FitWithAj', 20, 24);
+    doc.setTextColor(accentRgb.r, accentRgb.g, accentRgb.b);
+    doc.text(gymSettings.gymName || 'FitWithAj', textX, 24);
 
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(10);
     doc.setTextColor(100);
-    doc.text(gymSettings.address || '', 20, 31);
-    doc.text(`Phone: ${gymSettings.phone || '—'}`, 20, 37);
+    doc.text(gymSettings.address || '', textX, 31);
+    doc.text(
+      `Phone: ${gymSettings.phone || '—'}${gymSettings.email ? ` · ${gymSettings.email}` : ''}`,
+      textX,
+      37
+    );
 
     doc.setTextColor(20);
     doc.setFont('helvetica', 'bold');
@@ -91,8 +114,11 @@ export function InvoicePage() {
       align: 'right',
     });
 
-    doc.setDrawColor(210);
+    doc.setDrawColor(accentRgb.r, accentRgb.g, accentRgb.b);
+    doc.setLineWidth(0.7);
     doc.line(20, 44, 190, 44);
+    doc.setDrawColor(210);
+    doc.setLineWidth(0.2);
 
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(11);
@@ -211,24 +237,42 @@ export function InvoicePage() {
       </div>
 
       {/* Printable Invoice Card — stays clean white with theme accent for gym name & divider */}
-      <div className="mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white p-8 text-slate-900 shadow-lg">
+      <div className="invoice-sheet mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white p-8 text-slate-900 shadow-lg">
         <div
           className="flex flex-col justify-between gap-4 border-b-2 pb-6 sm:flex-row"
           style={{ borderColor: 'var(--accent)' }}
         >
-          <div>
-            <h2
-              className="theme-display text-2xl font-bold"
-              style={{ color: 'var(--accent)' }}
-            >
-              {gymSettings.gymName || 'FitWithAj'}
-            </h2>
-            <p className="mt-1 max-w-xs text-xs leading-relaxed text-slate-600">
-              {gymSettings.address}
-            </p>
-            <p className="mt-1 text-xs font-medium text-slate-700 tabular-nums">
-              Phone: {gymSettings.phone}
-            </p>
+          <div className="flex items-start gap-3.5">
+            {branding.mainLogo && (
+              <img
+                src={branding.mainLogo}
+                alt={gymSettings.gymName || 'FitWithAj'}
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none';
+                }}
+                className="h-14 w-auto max-w-[140px] shrink-0 object-contain"
+              />
+            )}
+            <div>
+              <h2
+                className="theme-display text-2xl font-bold"
+                style={{ color: 'var(--accent)' }}
+              >
+                {gymSettings.gymName || 'FitWithAj'}
+              </h2>
+              {gymSettings.tagline && (
+                <p className="text-xs font-medium text-slate-500">
+                  {gymSettings.tagline}
+                </p>
+              )}
+              <p className="mt-1 max-w-xs text-xs leading-relaxed text-slate-600">
+                {gymSettings.address}
+              </p>
+              <p className="mt-1 text-xs font-medium text-slate-700 tabular-nums">
+                Phone: {gymSettings.phone}
+                {gymSettings.email ? ` · ${gymSettings.email}` : ''}
+              </p>
+            </div>
           </div>
 
           <div className="sm:text-right">

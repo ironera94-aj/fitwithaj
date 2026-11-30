@@ -36,3 +36,12 @@ npm run dev
    ```
 3. In GitHub **Settings → Pages**, set **Source** to **GitHub Actions**.
 4. `.github/workflows/deploy.yml` builds and deploys automatically to `https://ironera94-aj.github.io/fitwithaj/`.
+
+## Fonts (100% Self-Hosted)
+All typography is bundled locally via Fontsource (`latin` + `devanagari` subsets only, `font-display: swap`) with zero external Google Fonts or CDN requests. Each font style has a lazy loader in `src/fonts/` so only the active style is downloaded at startup, and the service worker (`public/sw.js`) caches `.woff2` assets for offline use.
+
+To add a new font style:
+1. Install its Fontsource package (prefer `@fontsource-variable/*`, or `@fontsource/*` weights `400/500/600/700`).
+2. Add a `@font-face` CSS file under `src/fonts/css/` pointing to the `latin` `.woff2` file with `font-display: swap`.
+3. Create a loader module in `src/fonts/<style-id>.js` and register it in `FONT_LOADERS` inside `src/fonts/index.js`.
+4. Add the style entry (with system fallbacks) to `FONT_STYLES` in `src/context/ThemeContext.jsx`.
