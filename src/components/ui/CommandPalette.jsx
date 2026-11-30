@@ -10,9 +10,11 @@ import {
   IndianRupee,
   Dumbbell,
   RefreshCw,
+  Wallet,
   Settings,
   ArrowRight,
 } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 import { useGym } from '../../context/GymContext';
 import { Avatar } from './Avatar';
 import { StatusBadge } from './StatusBadge';
@@ -26,11 +28,13 @@ const PAGES = [
   { label: 'Attendance & Check-In', to: '/attendance', icon: ClipboardCheck },
   { label: 'Payments & Billing', to: '/payments', icon: IndianRupee },
   { label: 'Renewal Center', to: '/renewals', icon: RefreshCw },
+  { label: 'Expenses Tracker', to: '/expenses', icon: Wallet, adminOnly: true },
   { label: 'Trainers & Classes', to: '/trainers-classes', icon: Dumbbell },
   { label: 'Settings & Backup', to: '/settings', icon: Settings },
 ];
 
 export function CommandPalette({ isOpen, onClose }) {
+  const { session } = useAuth();
   const { members, plans, trainers, classes } = useGym();
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
@@ -49,8 +53,10 @@ export function CommandPalette({ isOpen, onClose }) {
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const matchedPages = PAGES.filter((p) =>
-      p.label.toLowerCase().includes(q)
+    const matchedPages = PAGES.filter(
+      (p) =>
+        !(p.adminOnly && session?.role === 'Receptionist') &&
+        p.label.toLowerCase().includes(q)
     );
     const matchedMembers = q
       ? members
@@ -90,7 +96,7 @@ export function CommandPalette({ isOpen, onClose }) {
       matchedClasses,
       matchedTrainers,
     };
-  }, [query, members, plans, classes, trainers]);
+  }, [query, members, plans, classes, trainers, session?.role]);
 
   const go = (to) => {
     onClose();

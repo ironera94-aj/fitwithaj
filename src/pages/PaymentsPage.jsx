@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Plus,
   IndianRupee,
@@ -6,6 +7,7 @@ import {
   AlertCircle,
   Receipt,
   CreditCard,
+  FileText,
 } from 'lucide-react';
 import { useGym } from '../context/GymContext';
 import { useToast } from '../context/ToastContext';
@@ -184,7 +186,7 @@ export function PaymentsPage() {
     const payment = recordPayment(form);
     const member = memberMap[form.memberId];
     showToast(
-      `Recorded ${formatINR(form.amount)} payment (${payment.receiptNo}) for ${member?.name || 'member'}.`
+      `Recorded ${formatINR(form.amount)} payment (${payment.invoiceNo || payment.receiptNo}) for ${member?.name || 'member'}.`
     );
     setModalOpen(false);
   };
@@ -192,11 +194,14 @@ export function PaymentsPage() {
   const columns = [
     {
       key: 'receiptNo',
-      header: 'Receipt',
+      header: 'Invoice',
       render: (p) => (
-        <span className="font-mono text-xs font-semibold text-slate-700 dark:text-slate-300">
-          {p.receiptNo}
-        </span>
+        <Link
+          to={`/invoices/${p.id}`}
+          className="font-mono text-xs font-semibold text-lime-700 hover:underline dark:text-[#C6FF3D]"
+        >
+          {p.invoiceNo || p.receiptNo}
+        </Link>
       ),
     },
     {
@@ -258,18 +263,26 @@ export function PaymentsPage() {
     },
     {
       key: 'actions',
-      header: 'Receipt',
+      header: 'Invoice',
       headerClassName: 'text-right',
       cellClassName: 'text-right',
       render: (p) => (
-        <Button
-          variant="secondary"
-          size="sm"
-          onClick={() => setReceiptPayment(p)}
-        >
-          <Printer className="h-3.5 w-3.5" strokeWidth={1.5} />
-          Receipt
-        </Button>
+        <div className="inline-flex items-center gap-1.5">
+          <Link to={`/invoices/${p.id}`}>
+            <Button variant="secondary" size="sm">
+              <FileText className="h-3.5 w-3.5" strokeWidth={1.5} />
+              Invoice
+            </Button>
+          </Link>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setReceiptPayment(p)}
+            title="Quick receipt"
+          >
+            <Printer className="h-3.5 w-3.5" strokeWidth={1.5} />
+          </Button>
+        </div>
       ),
     },
   ];
@@ -467,11 +480,25 @@ export function PaymentsPage() {
           </div>
 
           {previewNewExpiry && (
-            <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs font-medium text-emerald-700 dark:text-emerald-300">
-              New Expiry Date after renewal:{' '}
-              <span className="font-bold tabular-nums">
-                {formatDateDDMMYYYY(previewNewExpiry)}
-              </span>
+            <div className="space-y-1 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs font-medium text-emerald-700 dark:text-emerald-300">
+              <div>
+                New Expiry Date after renewal:{' '}
+                <span className="font-bold tabular-nums">
+                  {formatDateDDMMYYYY(previewNewExpiry)}
+                </span>
+              </div>
+              {planMap[form.planId] &&
+                Number(form.amount) > 0 &&
+                Number(form.amount) < planMap[form.planId].price && (
+                  <div className="text-[#FF6B2C]">
+                    Partial payment — Remaining Balance Due:{' '}
+                    <strong className="tabular-nums">
+                      {formatINR(
+                        planMap[form.planId].price - Number(form.amount)
+                      )}
+                    </strong>
+                  </div>
+                )}
             </div>
           )}
 

@@ -331,9 +331,14 @@ export function MemberProfilePage() {
             <p className="font-medium text-slate-700 tabular-nums dark:text-slate-200">
               Expiry: {formatDateDDMMYYYY(member.expiryDate)}
             </p>
-            {member.pendingDue > 0 && (
-              <Badge tone="amber">Due: {formatINR(member.pendingDue)}</Badge>
-            )}
+            <div className="flex flex-wrap gap-1.5 pt-1">
+              {member.amountPaid > 0 && (
+                <Badge tone="emerald">Paid: {formatINR(member.amountPaid)}</Badge>
+              )}
+              {member.pendingDue > 0 && (
+                <Badge tone="amber">Balance Due: {formatINR(member.pendingDue)}</Badge>
+              )}
+            </div>
           </div>
         </Card>
 
@@ -437,15 +442,16 @@ export function MemberProfilePage() {
           ) : (
             <div className="max-h-72 divide-y divide-slate-200/70 overflow-y-auto dark:divide-white/[0.06]">
               {memberPayments.map((p) => (
-                <div
+                <Link
                   key={p.id}
-                  className="flex items-center justify-between py-3 text-sm"
+                  to={`/invoices/${p.id}`}
+                  className="flex items-center justify-between rounded-xl px-2 py-3 text-sm transition-colors hover:bg-slate-100/70 dark:hover:bg-white/[0.04]"
                 >
                   <div>
                     <p className="font-medium text-slate-900 dark:text-white">
                       {p.type} ·{' '}
-                      <span className="font-mono text-xs text-slate-500">
-                        {p.receiptNo}
+                      <span className="font-mono text-xs text-lime-700 dark:text-[#C6FF3D]">
+                        {p.invoiceNo || p.receiptNo}
                       </span>
                     </p>
                     <p className="text-xs text-slate-500 tabular-nums dark:text-slate-400">
@@ -455,7 +461,7 @@ export function MemberProfilePage() {
                   <span className="font-semibold tabular-nums text-lime-700 dark:text-[#C6FF3D]">
                     {formatINR(p.amount)}
                   </span>
-                </div>
+                </Link>
               ))}
             </div>
           )}

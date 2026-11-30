@@ -9,6 +9,7 @@ import {
   IndianRupee,
   Dumbbell,
   RefreshCw,
+  Wallet,
   Settings,
   LogOut,
   RotateCcw,
@@ -26,6 +27,7 @@ const NAV_ITEMS = [
   { to: '/attendance', label: 'Attendance', shortLabel: 'Check-In', icon: ClipboardCheck },
   { to: '/payments', label: 'Payments', shortLabel: 'Pay', icon: IndianRupee },
   { to: '/renewals', label: 'Renewal Center', shortLabel: 'Renewals', icon: RefreshCw },
+  { to: '/expenses', label: 'Expenses', shortLabel: 'Expenses', icon: Wallet, adminOnly: true },
   { to: '/trainers-classes', label: 'Trainers & Classes', shortLabel: 'Classes', icon: Dumbbell },
   { to: '/settings', label: 'Settings & Backup', shortLabel: 'Settings', icon: Settings },
 ];
@@ -36,6 +38,10 @@ export function Sidebar() {
   const { resetDemoData } = useGym();
   const { showToast } = useToast();
   const navigate = useNavigate();
+
+  const visibleNavItems = NAV_ITEMS.filter(
+    (item) => !(item.adminOnly && session?.role === 'Receptionist')
+  );
 
   const handleLogout = () => {
     logout();
@@ -76,7 +82,7 @@ export function Sidebar() {
 
         {/* Navigation Links */}
         <nav className="flex-1 space-y-1.5 overflow-y-auto px-3 py-5">
-          {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
+          {visibleNavItems.map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}
               to={to}
@@ -169,7 +175,7 @@ export function Sidebar() {
 
       {/* Mobile Bottom Tab Bar */}
       <nav className="no-print fixed right-0 bottom-0 left-0 z-40 flex items-center justify-around border-t border-slate-200/80 bg-white/90 px-1 py-1.5 backdrop-blur-xl lg:hidden dark:border-white/10 dark:bg-[#0E0E14]/95">
-        {NAV_ITEMS.map(({ to, shortLabel, icon: Icon, end }) => (
+        {visibleNavItems.map(({ to, shortLabel, icon: Icon, end }) => (
           <NavLink
             key={to}
             to={to}

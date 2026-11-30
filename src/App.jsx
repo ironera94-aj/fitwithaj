@@ -14,7 +14,9 @@ import { MemberProfilePage } from './pages/MemberProfilePage';
 import { MembershipPlansPage } from './pages/MembershipPlansPage';
 import { AttendancePage } from './pages/AttendancePage';
 import { PaymentsPage } from './pages/PaymentsPage';
+import { InvoicePage } from './pages/InvoicePage';
 import { RenewalCenterPage } from './pages/RenewalCenterPage';
+import { ExpensesPage } from './pages/ExpensesPage';
 import { TrainersClassesPage } from './pages/TrainersClassesPage';
 import { SettingsPage } from './pages/SettingsPage';
 
@@ -41,7 +43,9 @@ export function App() {
                     <Route path="/plans" element={<MembershipPlansPage />} />
                     <Route path="/attendance" element={<AttendancePage />} />
                     <Route path="/payments" element={<PaymentsPage />} />
+                    <Route path="/invoices/:id" element={<InvoicePage />} />
                     <Route path="/renewals" element={<RenewalCenterPage />} />
+                    <Route path="/expenses" element={<ExpensesPage />} />
                     <Route
                       path="/trainers-classes"
                       element={<TrainersClassesPage />}

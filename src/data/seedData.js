@@ -366,5 +366,58 @@ export function createSeedData() {
     },
   ];
 
-  return { plans, members, attendance, payments, trainers, classes };
+  const expenses = [
+    {
+      id: 'exp-1',
+      category: 'Rent',
+      amount: 25000,
+      date: addDaysISO(today, -10),
+      note: 'Monthly studio rent',
+    },
+    {
+      id: 'exp-2',
+      category: 'Electricity',
+      amount: 4800,
+      date: addDaysISO(today, -7),
+      note: 'AC & lighting utility bill',
+    },
+    {
+      id: 'exp-3',
+      category: 'Salary',
+      amount: 32000,
+      date: addDaysISO(today, -5),
+      note: 'Trainer & staff payroll',
+    },
+    {
+      id: 'exp-4',
+      category: 'Equipment',
+      amount: 8500,
+      date: addDaysISO(today, -3),
+      note: 'Olympic barbell & kettlebell set',
+    },
+    {
+      id: 'exp-5',
+      category: 'Maintenance',
+      amount: 2400,
+      date: addDaysISO(today, -1),
+      note: 'Treadmill belt servicing',
+    },
+    {
+      id: 'exp-6',
+      category: 'Other',
+      amount: 1500,
+      date: addDaysISO(today, -32),
+      note: 'Cleaning supplies & water dispensers',
+    },
+  ];
+
+  const gymSettings = {
+    gymName: 'FitWithAj',
+    address: '2nd Floor, Fitness Hub, Indiranagar, Bengaluru 560038',
+    phone: '9876501234',
+    upiId: 'fitwithaj@upi',
+    invoiceFooter: 'Thank you for training with FitWithAj! Stay strong.',
+  };
+
+  return { plans, members, attendance, payments, trainers, classes, expenses, gymSettings };
 }

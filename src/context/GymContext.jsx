@@ -20,6 +20,8 @@ export function GymProvider({ children }) {
   const [payments, setPayments] = useLocalStorage('ironpulse_payments', seed.payments);
   const [trainers, setTrainers] = useLocalStorage('ironpulse_trainers', seed.trainers);
   const [classes, setClasses] = useLocalStorage('ironpulse_classes', seed.classes);
+  const [expenses, setExpenses] = useLocalStorage('fitwithaj_expenses', seed.expenses);
+  const [gymSettings, setGymSettings] = useLocalStorage('fitwithaj_gym_settings', seed.gymSettings);
 
   useEffect(() => {
     const timer = setTimeout(() => setIsLoading(false), 180);
@@ -214,12 +216,35 @@ export function GymProvider({ children }) {
         return Number.isNaN(num) ? max : Math.max(max, num);
       }, 1000) + 1;
 
+    const nextInvoiceNum =
+      payments.reduce((max, p) => {
+        if (p.invoiceNo && /^FWA-\d+$/i.test(p.invoiceNo)) {
+          const n = parseInt(p.invoiceNo.replace(/\D/g, ''), 10);
+          return Number.isNaN(n) ? max : Math.max(max, n);
+        }
+        return max;
+      }, payments.length) + 1;
+
+    const invoiceNo = `FWA-${String(nextInvoiceNum).padStart(4, '0')}`;
+    const paidAmount = Number(amount) || 0;
+    const targetMember = members.find((m) => m.id === memberId);
+    const selectedPlan = plans.find((p) => p.id === planId);
+
+    let balanceAfter = 0;
+    if (type === 'Renewal' && selectedPlan) {
+      balanceAfter = Math.max(0, selectedPlan.price - paidAmount);
+    } else if (targetMember) {
+      balanceAfter = Math.max(0, (Number(targetMember.pendingDue) || 0) - paidAmount);
+    }
+
     const newPayment = {
       id: `pay-${Date.now()}`,
       receiptNo: `REC-${nextReceiptNum}`,
+      invoiceNo,
       memberId,
       planId: planId || '',
-      amount: Number(amount),
+      amount: paidAmount,
+      balanceAfter,
       mode,
       date,
       type,
@@ -228,28 +253,26 @@ export function GymProvider({ children }) {
 
     setPayments((prev) => [newPayment, ...prev]);
 
-    // Update member expiry or pending dues
+    // Update member expiry, amountPaid, and balanceDue (pendingDue)
     setMembers((prev) =>
       prev.map((m) => {
         if (m.id !== memberId) return m;
-        let updated = { ...m };
+        const updated = { ...m };
 
-        if (type === 'Renewal' && planId) {
-          const plan = plans.find((p) => p.id === planId);
-          if (plan) {
-            const baseDate =
-              m.expiryDate && m.expiryDate >= date ? m.expiryDate : date;
-            const newExpiry = calculateExpiryDate(baseDate, plan.durationDays);
-            updated.planId = plan.id;
-            if (!m.expiryDate || m.expiryDate < date) {
-              updated.startDate = date;
-            }
-            updated.expiryDate = newExpiry;
-            const dueDiff = Math.max(0, plan.price - Number(amount));
-            updated.pendingDue = dueDiff;
+        if (type === 'Renewal' && selectedPlan) {
+          const baseDate =
+            m.expiryDate && m.expiryDate >= date ? m.expiryDate : date;
+          const newExpiry = calculateExpiryDate(baseDate, selectedPlan.durationDays);
+          updated.planId = selectedPlan.id;
+          if (!m.expiryDate || m.expiryDate < date) {
+            updated.startDate = date;
           }
+          updated.expiryDate = newExpiry;
+          updated.amountPaid = paidAmount;
+          updated.pendingDue = Math.max(0, selectedPlan.price - paidAmount);
         } else {
-          updated.pendingDue = Math.max(0, (Number(m.pendingDue) || 0) - Number(amount));
+          updated.amountPaid = (Number(m.amountPaid) || 0) + paidAmount;
+          updated.pendingDue = Math.max(0, (Number(m.pendingDue) || 0) - paidAmount);
         }
 
         return updated;
@@ -257,6 +280,43 @@ export function GymProvider({ children }) {
     );
 
     return newPayment;
+  };
+
+  // --- Expenses ---
+  const addExpense = (expenseData) => {
+    const newExpense = {
+      id: `exp-${Date.now()}`,
+      category: expenseData.category,
+      amount: Number(expenseData.amount),
+      date: expenseData.date,
+      note: expenseData.note?.trim() || '',
+    };
+    setExpenses((prev) => [newExpense, ...prev]);
+    return newExpense;
+  };
+
+  const updateExpense = (id, expenseData) => {
+    setExpenses((prev) =>
+      prev.map((e) =>
+        e.id === id
+          ? {
+              ...e,
+              category: expenseData.category,
+              amount: Number(expenseData.amount),
+              date: expenseData.date,
+              note: expenseData.note?.trim() || '',
+            }
+          : e
+      )
+    );
+  };
+
+  const deleteExpense = (id) => {
+    setExpenses((prev) => prev.filter((e) => e.id !== id));
+  };
+
+  const updateGymSettings = (nextSettings) => {
+    setGymSettings((prev) => ({ ...prev, ...nextSettings }));
   };
 
   // --- Trainers & Classes ---
@@ -300,11 +360,13 @@ export function GymProvider({ children }) {
     setPayments(fresh.payments);
     setTrainers(fresh.trainers);
     setClasses(fresh.classes);
+    setExpenses(fresh.expenses);
+    setGymSettings(fresh.gymSettings);
   };
 
   const exportAllData = () => ({
     app: 'FitWithAj',
-    version: 1,
+    version: 2,
     exportedAt: new Date().toISOString(),
     data: {
       plans,
@@ -313,6 +375,8 @@ export function GymProvider({ children }) {
       payments,
       trainers,
       classes,
+      expenses,
+      gymSettings,
     },
   });
 
@@ -340,6 +404,10 @@ export function GymProvider({ children }) {
     setPayments(data.payments);
     setTrainers(data.trainers);
     setClasses(data.classes);
+    if (Array.isArray(data.expenses)) setExpenses(data.expenses);
+    if (data.gymSettings && typeof data.gymSettings === 'object') {
+      setGymSettings(data.gymSettings);
+    }
     return { ok: true };
   };
 
@@ -353,6 +421,8 @@ export function GymProvider({ children }) {
         payments,
         trainers,
         classes,
+        expenses,
+        gymSettings,
         addPlan,
         updatePlan,
         deletePlan,
@@ -364,6 +434,10 @@ export function GymProvider({ children }) {
         deleteMember,
         checkInMember,
         recordPayment,
+        addExpense,
+        updateExpense,
+        deleteExpense,
+        updateGymSettings,
         bookClass,
         cancelClassBooking,
         resetDemoData,

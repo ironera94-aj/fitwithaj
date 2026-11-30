@@ -13,6 +13,7 @@ import {
   Clock,
   Flame,
   Calendar,
+  TrendingUp,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -26,7 +27,9 @@ import {
   XAxis,
   YAxis,
   Tooltip,
+  Legend,
 } from 'recharts';
+import { useAuth } from '../context/AuthContext';
 import { useGym } from '../context/GymContext';
 import {
   formatDateDDMMYYYY,
@@ -68,9 +71,11 @@ function CustomChartTooltip({ active, payload, label, valueFormatter }) {
 }
 
 export function DashboardPage() {
-  const { members, plans, attendance, payments, classes, isLoading } = useGym();
+  const { session } = useAuth();
+  const { members, plans, attendance, payments, classes, expenses, isLoading } = useGym();
   const [selectedMetric, setSelectedMetric] = useState(null);
   const today = getTodayISO();
+  const isReceptionist = session?.role === 'Receptionist';
 
   const planMap = useMemo(() => {
     const map = {};
@@ -121,6 +126,10 @@ export function DashboardPage() {
       (sum, p) => sum + Number(p.amount),
       0
     );
+    const monthExpenses = expenses
+      .filter((e) => isSameMonthISO(e.date, today))
+      .reduce((sum, e) => sum + Number(e.amount), 0);
+    const netProfit = monthRevenue - monthExpenses;
 
     return {
       totalMembers: members.length,
@@ -132,8 +141,28 @@ export function DashboardPage() {
       todaysCheckInRecords,
       monthRevenue,
       monthPaymentRecords,
+      monthExpenses,
+      netProfit,
     };
-  }, [members, attendance, payments, planMap, today]);
+  }, [members, attendance, payments, expenses, planMap, today]);
+
+  const revVsExpData = useMemo(() => {
+    const [year, month] = today.split('-').map(Number);
+    const months = [];
+    for (let i = 3; i >= 0; i--) {
+      const d = new Date(Date.UTC(year, month - 1 - i, 1));
+      const ym = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+      const label = d.toLocaleDateString('en-IN', { month: 'short', timeZone: 'UTC' });
+      const rev = payments
+        .filter((p) => (p.date || '').startsWith(ym))
+        .reduce((s, p) => s + Number(p.amount), 0);
+      const exp = expenses
+        .filter((e) => (e.date || '').startsWith(ym))
+        .reduce((s, e) => s + Number(e.amount), 0);
+      months.push({ month: label, Revenue: rev, Expenses: exp });
+    }
+    return months;
+  }, [payments, expenses, today]);
 
   const checkInChartData = useMemo(() => {
     const last7Days = getLastNDaysISO(7, today);
@@ -247,6 +276,21 @@ export function DashboardPage() {
       trendUp: true,
       sparkline: [{ v: 12000 }, { v: 14500 }, { v: 16200 }, { v: 18000 }, { v: stats.monthRevenue }],
     },
+    ...(isReceptionist
+      ? []
+      : [
+          {
+            key: 'netProfit',
+            label: 'Net Profit (Month)',
+            value: stats.netProfit,
+            formatValue: (v) => formatINR(v),
+            icon: TrendingUp,
+            trend: `Exp: ${formatINR(stats.monthExpenses)}`,
+            trendUp: stats.netProfit >= 0,
+            accentColor: stats.netProfit >= 0 ? '#C6FF3D' : '#FF6B2C',
+            sparkline: revVsExpData.map((d) => ({ v: d.Revenue - d.Expenses })),
+          },
+        ]),
   ];
 
   const getWhatsAppUrl = (member) => {
@@ -280,7 +324,11 @@ export function DashboardPage() {
       />
 
       {/* Hero KPI Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div
+        className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${
+          isReceptionist ? 'lg:grid-cols-5' : 'lg:grid-cols-3 xl:grid-cols-6'
+        }`}
+      >
         {kpiCards.map((card, idx) => (
           <StatCard
             key={card.key}
@@ -293,7 +341,10 @@ export function DashboardPage() {
             sparklineData={card.sparkline}
             accentColor={card.accentColor || '#C6FF3D'}
             isSelected={selectedMetric === card.key}
-            onClick={() => setSelectedMetric((prev) => (prev === card.key ? null : card.key))}
+            onClick={() => {
+              if (card.key === 'netProfit') return;
+              setSelectedMetric((prev) => (prev === card.key ? null : card.key));
+            }}
             delay={idx * 0.05}
           />
         ))}
@@ -520,6 +571,50 @@ export function DashboardPage() {
           </div>
         </Card>
       </div>
+
+      {/* Revenue vs Expenses (Admin only) */}
+      {!isReceptionist && (
+        <Card className="p-6" animate delay={0.18}>
+          <div className="mb-4 flex items-center justify-between">
+            <div>
+              <h3 className="font-heading text-base font-semibold text-slate-900 dark:text-white">
+                Revenue vs Expenses
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                4-month financial comparison in INR (₹)
+              </p>
+            </div>
+            <Link to="/expenses">
+              <Button variant="ghost" size="sm">
+                Manage Expenses
+                <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} />
+              </Button>
+            </Link>
+          </div>
+          <div className="h-64 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={revVsExpData} margin={{ top: 8, right: 8, left: -10, bottom: 0 }}>
+                <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
+                <Tooltip
+                  cursor={{ fill: 'rgba(198, 255, 61, 0.06)' }}
+                  formatter={(value) => formatINR(value)}
+                  contentStyle={{
+                    borderRadius: '12px',
+                    border: '1px solid rgba(255,255,255,0.15)',
+                    backgroundColor: '#12121A',
+                    color: '#fff',
+                    fontSize: '12px',
+                  }}
+                />
+                <Legend wrapperStyle={{ fontSize: '12px' }} />
+                <Bar dataKey="Revenue" fill="#C6FF3D" radius={[6, 6, 0, 0]} maxBarSize={36} />
+                <Bar dataKey="Expenses" fill="#FF6B2C" radius={[6, 6, 0, 0]} maxBarSize={36} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </Card>
+      )}
 
       {/* Row 3: Plan Distribution Donut + Peak Hours Heatmap */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
