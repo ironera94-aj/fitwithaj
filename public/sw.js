@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fitwithaj-v2';
+const CACHE_NAME = 'fitwithaj-v3';
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './favicon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {

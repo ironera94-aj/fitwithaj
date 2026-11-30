@@ -215,7 +215,7 @@ export function AttendancePage() {
         title="Attendance & Check-In"
         subtitle={`Quick search or QR camera check-in for ${formatDateDDMMYYYY(today)}.`}
         actions={
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button
               size="sm"
               variant={mode === 'search' ? 'primary' : 'secondary'}
