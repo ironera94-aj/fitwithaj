@@ -55,6 +55,17 @@ export function getMemberStatus(expiryDateISO, todayISO = getTodayISO()) {
   return 'Active';
 }
 
+/**
+ * Returns 'Frozen' | 'Active' | 'Expiring Soon' | 'Expired'
+ */
+export function getMemberEffectiveStatus(member, todayISO = getTodayISO()) {
+  if (!member) return 'Expired';
+  if (member.frozenUntil && todayISO <= member.frozenUntil) {
+    return 'Frozen';
+  }
+  return getMemberStatus(member.expiryDate, todayISO);
+}
+
 export function getLastNDaysISO(n, endDateISO = getTodayISO()) {
   const result = [];
   for (let i = n - 1; i >= 0; i--) {

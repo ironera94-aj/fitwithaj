@@ -9,6 +9,8 @@ import {
   ClipboardCheck,
   IndianRupee,
   Dumbbell,
+  RefreshCw,
+  Settings,
   ArrowRight,
 } from 'lucide-react';
 import { useGym } from '../../context/GymContext';
@@ -23,7 +25,9 @@ const PAGES = [
   { label: 'Membership Plans', to: '/plans', icon: CreditCard },
   { label: 'Attendance & Check-In', to: '/attendance', icon: ClipboardCheck },
   { label: 'Payments & Billing', to: '/payments', icon: IndianRupee },
+  { label: 'Renewal Center', to: '/renewals', icon: RefreshCw },
   { label: 'Trainers & Classes', to: '/trainers-classes', icon: Dumbbell },
+  { label: 'Settings & Backup', to: '/settings', icon: Settings },
 ];
 
 export function CommandPalette({ isOpen, onClose }) {
@@ -168,11 +172,11 @@ export function CommandPalette({ isOpen, onClose }) {
                       <button
                         key={m.id}
                         type="button"
-                        onClick={() => go('/members')}
+                        onClick={() => go(`/members/${m.id}`)}
                         className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left transition-colors hover:bg-slate-100 dark:hover:bg-white/[0.07]"
                       >
                         <div className="flex items-center gap-2.5">
-                          <Avatar name={m.name} size="sm" />
+                          <Avatar name={m.name} src={m.photoBase64} size="sm" />
                           <div>
                             <p className="text-sm font-medium text-slate-900 dark:text-white">
                               {m.name}

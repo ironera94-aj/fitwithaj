@@ -11,7 +11,7 @@ import { useGym } from '../context/GymContext';
 import { useToast } from '../context/ToastContext';
 import {
   formatDateDDMMYYYY,
-  getMemberStatus,
+  getMemberEffectiveStatus,
   getTodayISO,
 } from '../utils/dateUtils';
 import { PageHeader } from '../components/ui/PageHeader';
@@ -134,8 +134,8 @@ export function AttendancePage() {
         {searchResults.length > 0 && (
           <div className="mt-3 divide-y divide-slate-200/70 overflow-hidden rounded-xl border border-slate-200/80 dark:divide-white/[0.06] dark:border-white/10">
             {searchResults.map((member) => {
-              const status = getMemberStatus(member.expiryDate);
-              const isExpired = status === 'Expired';
+              const status = getMemberEffectiveStatus(member);
+              const isBlocked = status === 'Expired' || status === 'Frozen';
               const alreadyIn = checkedInTodaySet.has(member.id);
 
               return (
@@ -144,7 +144,7 @@ export function AttendancePage() {
                   className="flex flex-col justify-between gap-3 bg-white/70 px-4 py-3 sm:flex-row sm:items-center dark:bg-white/[0.03]"
                 >
                   <div className="flex items-center gap-3">
-                    <Avatar name={member.name} />
+                    <Avatar name={member.name} src={member.photoBase64} />
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-semibold text-slate-900 dark:text-white">
@@ -167,7 +167,7 @@ export function AttendancePage() {
                     variant={
                       alreadyIn
                         ? 'secondary'
-                        : isExpired
+                        : isBlocked
                           ? 'destructive'
                           : 'primary'
                     }
@@ -177,9 +177,11 @@ export function AttendancePage() {
                     <UserCheck className="h-4 w-4" strokeWidth={1.5} />
                     {alreadyIn
                       ? 'Checked In Today'
-                      : isExpired
-                        ? 'Expired (Blocked)'
-                        : 'Check In'}
+                      : status === 'Frozen'
+                        ? 'Frozen (Blocked)'
+                        : status === 'Expired'
+                          ? 'Expired (Blocked)'
+                          : 'Check In'}
                   </Button>
                 </div>
               );

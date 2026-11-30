@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Plus,
   Search,
@@ -7,13 +8,15 @@ import {
   Trash2,
   Users,
   Phone,
+  Snowflake,
 } from 'lucide-react';
 import { useGym } from '../context/GymContext';
 import { useToast } from '../context/ToastContext';
 import {
+  addDaysISO,
   calculateExpiryDate,
   formatDateDDMMYYYY,
-  getMemberStatus,
+  getMemberEffectiveStatus,
   getTodayISO,
 } from '../utils/dateUtils';
 import { exportToCSV } from '../utils/formatters';
@@ -30,8 +33,15 @@ import { EmptyState } from '../components/ui/EmptyState';
 import { LoadingSkeleton } from '../components/ui/LoadingSkeleton';
 
 export function MembersPage() {
-  const { members, plans, isLoading, addMember, updateMember, deleteMember } =
-    useGym();
+  const {
+    members,
+    plans,
+    isLoading,
+    addMember,
+    updateMember,
+    freezeMembership,
+    deleteMember,
+  } = useGym();
   const { showToast } = useToast();
 
   const [search, setSearch] = useState('');
@@ -41,6 +51,8 @@ export function MembersPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingMember, setEditingMember] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [freezeTarget, setFreezeTarget] = useState(null);
+  const [freezeDays, setFreezeDays] = useState('7');
 
   const defaultPlan = plans[0];
   const [form, setForm] = useState({
@@ -68,7 +80,7 @@ export function MembersPage() {
     return members.map((m) => ({
       ...m,
       planName: planMap[m.planId]?.name || 'Custom / Removed',
-      status: getMemberStatus(m.expiryDate),
+      status: getMemberEffectiveStatus(m),
     }));
   }, [members, planMap]);
 
@@ -205,15 +217,14 @@ export function MembersPage() {
       header: 'Member',
       render: (m) => (
         <div className="flex items-center gap-3">
-          <Avatar name={m.name} size="sm" />
+          <Avatar name={m.name} src={m.photoBase64} size="sm" />
           <div>
-            <button
-              type="button"
-              onClick={() => openEditModal(m)}
+            <Link
+              to={`/members/${m.id}`}
               className="text-left font-semibold text-slate-900 transition-colors hover:text-lime-700 dark:text-white dark:hover:text-[#C6FF3D]"
             >
               {m.name}
-            </button>
+            </Link>
             <div className="text-xs text-slate-500 tabular-nums dark:text-slate-400">
               {m.memberCode}
             </div>
@@ -280,6 +291,17 @@ export function MembersPage() {
           </Button>
           <button
             type="button"
+            onClick={() => {
+              setFreezeTarget(m);
+              setFreezeDays('7');
+            }}
+            className="rounded-xl p-1.5 text-slate-400 transition-colors hover:bg-sky-500/15 hover:text-sky-500"
+            title="Freeze membership"
+          >
+            <Snowflake className="h-4 w-4" strokeWidth={1.5} />
+          </button>
+          <button
+            type="button"
             onClick={() => setDeleteTarget(m)}
             className="rounded-xl p-1.5 text-slate-400 transition-colors hover:bg-rose-500/15 hover:text-rose-500"
             title="Delete member"
@@ -336,6 +358,7 @@ export function MembersPage() {
               <option value="All">All Statuses</option>
               <option value="Active">Active</option>
               <option value="Expiring Soon">Expiring Soon</option>
+              <option value="Frozen">Frozen</option>
               <option value="Expired">Expired</option>
             </select>
 
@@ -532,6 +555,68 @@ export function MembersPage() {
             : ''
         }
       />
+
+      {/* Freeze Membership Modal */}
+      <Modal
+        isOpen={Boolean(freezeTarget)}
+        onClose={() => setFreezeTarget(null)}
+        title="Freeze Membership"
+        subtitle={
+          freezeTarget
+            ? `Pause ${freezeTarget.name}'s membership and extend expiry date.`
+            : ''
+        }
+        maxWidth="max-w-md"
+      >
+        {freezeTarget && (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const days = Number(freezeDays);
+              if (!days || days <= 0) {
+                showToast('Enter a valid number of days (> 0).', 'error');
+                return;
+              }
+              const res = freezeMembership(freezeTarget.id, days);
+              if (res.ok) {
+                showToast(
+                  `Froze ${freezeTarget.name} for ${days} days. New expiry: ${formatDateDDMMYYYY(res.newExpiry)}.`
+                );
+              }
+              setFreezeTarget(null);
+            }}
+            className="space-y-4"
+          >
+            <FloatingInput
+              label="Freeze Duration (Days) *"
+              type="number"
+              min="1"
+              max="180"
+              value={freezeDays}
+              onChange={(e) => setFreezeDays(e.target.value)}
+            />
+            {Number(freezeDays) > 0 && (
+              <div className="rounded-xl border border-sky-500/30 bg-sky-500/10 px-3.5 py-2.5 text-xs font-medium text-sky-700 dark:text-sky-300">
+                Current Expiry: {formatDateDDMMYYYY(freezeTarget.expiryDate)} → New Expiry:{' '}
+                <strong className="tabular-nums">
+                  {formatDateDDMMYYYY(
+                    addDaysISO(freezeTarget.expiryDate, Number(freezeDays))
+                  )}
+                </strong>
+              </div>
+            )}
+            <div className="flex justify-end gap-3 pt-2">
+              <Button variant="secondary" onClick={() => setFreezeTarget(null)}>
+                Cancel
+              </Button>
+              <Button type="submit">
+                <Snowflake className="h-4 w-4" strokeWidth={1.5} />
+                Freeze Plan
+              </Button>
+            </div>
+          </form>
+        )}
+      </Modal>
     </div>
   );
 }

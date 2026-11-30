@@ -19,6 +19,10 @@ const TONES = {
     pill: 'bg-orange-500/12 text-orange-700 ring-orange-500/25 dark:bg-[#FF6B2C]/15 dark:text-[#FF6B2C] dark:ring-[#FF6B2C]/30',
     dot: 'bg-orange-500 dark:bg-[#FF6B2C]',
   },
+  sky: {
+    pill: 'bg-sky-500/12 text-sky-700 ring-sky-500/25 dark:bg-sky-500/15 dark:text-sky-300 dark:ring-sky-400/30',
+    dot: 'bg-sky-500 dark:bg-sky-400',
+  },
   neutral: {
     pill: 'bg-slate-500/10 text-slate-700 ring-slate-500/20 dark:bg-white/10 dark:text-slate-300 dark:ring-white/15',
     dot: 'bg-slate-500 dark:bg-slate-400',

@@ -10,10 +10,13 @@ import { AppLayout } from './components/layout/AppLayout';
 import { LoginPage } from './pages/LoginPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { MembersPage } from './pages/MembersPage';
+import { MemberProfilePage } from './pages/MemberProfilePage';
 import { MembershipPlansPage } from './pages/MembershipPlansPage';
 import { AttendancePage } from './pages/AttendancePage';
 import { PaymentsPage } from './pages/PaymentsPage';
+import { RenewalCenterPage } from './pages/RenewalCenterPage';
 import { TrainersClassesPage } from './pages/TrainersClassesPage';
+import { SettingsPage } from './pages/SettingsPage';
 
 export function App() {
   return (
@@ -34,13 +37,16 @@ export function App() {
                   >
                     <Route path="/" element={<DashboardPage />} />
                     <Route path="/members" element={<MembersPage />} />
+                    <Route path="/members/:id" element={<MemberProfilePage />} />
                     <Route path="/plans" element={<MembershipPlansPage />} />
                     <Route path="/attendance" element={<AttendancePage />} />
                     <Route path="/payments" element={<PaymentsPage />} />
+                    <Route path="/renewals" element={<RenewalCenterPage />} />
                     <Route
                       path="/trainers-classes"
                       element={<TrainersClassesPage />}
                     />
+                    <Route path="/settings" element={<SettingsPage />} />
                   </Route>
                   <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>

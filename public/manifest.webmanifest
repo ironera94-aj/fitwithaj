@@ -1,17 +1,28 @@
 {
   "name": "FitWithAj",
   "short_name": "FitWithAj",
-  "description": "Gym management dashboard for members, plans, attendance, payments, trainers, and classes.",
+  "description": "Gym management dashboard for members, plans, attendance, payments, renewals, and classes.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#0A0A0F",
   "theme_color": "#0A0A0F",
   "icons": [
     {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
       "src": "./favicon.svg",
       "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "type": "image/svg+xml"
     }
   ]
 }

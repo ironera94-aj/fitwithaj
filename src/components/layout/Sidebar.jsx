@@ -8,6 +8,8 @@ import {
   ClipboardCheck,
   IndianRupee,
   Dumbbell,
+  RefreshCw,
+  Settings,
   LogOut,
   RotateCcw,
 } from 'lucide-react';
@@ -23,7 +25,9 @@ const NAV_ITEMS = [
   { to: '/plans', label: 'Membership Plans', shortLabel: 'Plans', icon: CreditCard },
   { to: '/attendance', label: 'Attendance', shortLabel: 'Check-In', icon: ClipboardCheck },
   { to: '/payments', label: 'Payments', shortLabel: 'Pay', icon: IndianRupee },
+  { to: '/renewals', label: 'Renewal Center', shortLabel: 'Renewals', icon: RefreshCw },
   { to: '/trainers-classes', label: 'Trainers & Classes', shortLabel: 'Classes', icon: Dumbbell },
+  { to: '/settings', label: 'Settings & Backup', shortLabel: 'Settings', icon: Settings },
 ];
 
 export function Sidebar() {

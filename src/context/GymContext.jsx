@@ -1,7 +1,12 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { createSeedData } from '../data/seedData';
-import { addDaysISO, calculateExpiryDate, getMemberStatus, getTodayISO } from '../utils/dateUtils';
+import {
+  addDaysISO,
+  calculateExpiryDate,
+  getMemberEffectiveStatus,
+  getTodayISO,
+} from '../utils/dateUtils';
 
 const GymContext = createContext(null);
 
@@ -96,6 +101,51 @@ export function GymProvider({ children }) {
     );
   };
 
+  const updateMemberProfile = (id, patch) => {
+    setMembers((prev) =>
+      prev.map((m) => (m.id === id ? { ...m, ...patch } : m))
+    );
+  };
+
+  const freezeMembership = (memberId, days) => {
+    const numDays = Math.max(1, Number(days) || 0);
+    const today = getTodayISO();
+    const target = members.find((m) => m.id === memberId);
+    if (!target) return { ok: false, error: 'Member not found.' };
+
+    const newExpiry = addDaysISO(target.expiryDate || today, numDays);
+    const baseFreezeStart =
+      target.frozenUntil && target.frozenUntil >= today
+        ? target.frozenUntil
+        : today;
+    const newFrozenUntil = addDaysISO(baseFreezeStart, numDays);
+
+    setMembers((prev) =>
+      prev.map((m) =>
+        m.id === memberId
+          ? {
+              ...m,
+              expiryDate: newExpiry,
+              frozenAt: m.frozenAt || today,
+              frozenUntil: newFrozenUntil,
+              frozenDays: (Number(m.frozenDays) || 0) + numDays,
+            }
+          : m
+      )
+    );
+    return { ok: true, newExpiry, newFrozenUntil };
+  };
+
+  const unfreezeMembership = (memberId) => {
+    setMembers((prev) =>
+      prev.map((m) =>
+        m.id === memberId
+          ? { ...m, frozenUntil: '', frozenAt: '' }
+          : m
+      )
+    );
+  };
+
   const deleteMember = (id) => {
     setMembers((prev) => prev.filter((m) => m.id !== id));
     setAttendance((prev) => prev.filter((a) => a.memberId !== id));
@@ -114,7 +164,13 @@ export function GymProvider({ children }) {
       return { ok: false, error: 'Member not found.' };
     }
 
-    const status = getMemberStatus(member.expiryDate);
+    const status = getMemberEffectiveStatus(member);
+    if (status === 'Frozen') {
+      return {
+        ok: false,
+        error: `${member.name}'s membership is currently frozen until ${member.frozenUntil.split('-').reverse().join('/')}. Unfreeze to check in.`,
+      };
+    }
     if (status === 'Expired') {
       return {
         ok: false,
@@ -246,6 +302,47 @@ export function GymProvider({ children }) {
     setClasses(fresh.classes);
   };
 
+  const exportAllData = () => ({
+    app: 'FitWithAj',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    data: {
+      plans,
+      members,
+      attendance,
+      payments,
+      trainers,
+      classes,
+    },
+  });
+
+  const importAllData = (payload) => {
+    const data = payload?.data || payload;
+    const requiredKeys = [
+      'plans',
+      'members',
+      'attendance',
+      'payments',
+      'trainers',
+      'classes',
+    ];
+    for (const key of requiredKeys) {
+      if (!data || !Array.isArray(data[key])) {
+        return {
+          ok: false,
+          error: `Invalid backup file: missing or malformed "${key}" list.`,
+        };
+      }
+    }
+    setPlans(data.plans);
+    setMembers(data.members);
+    setAttendance(data.attendance);
+    setPayments(data.payments);
+    setTrainers(data.trainers);
+    setClasses(data.classes);
+    return { ok: true };
+  };
+
   return (
     <GymContext.Provider
       value={{
@@ -261,12 +358,17 @@ export function GymProvider({ children }) {
         deletePlan,
         addMember,
         updateMember,
+        updateMemberProfile,
+        freezeMembership,
+        unfreezeMembership,
         deleteMember,
         checkInMember,
         recordPayment,
         bookClass,
         cancelClassBooking,
         resetDemoData,
+        exportAllData,
+        importAllData,
         setTrainers,
         setClasses,
         addDaysISO,

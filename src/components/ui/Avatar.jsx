@@ -8,11 +8,12 @@ export function getInitials(name = '') {
     .slice(0, 2);
 }
 
-export function Avatar({ name, size = 'md', tone = 'lime', className = '' }) {
+export function Avatar({ name, src, size = 'md', tone = 'lime', className = '' }) {
   const sizes = {
     sm: 'h-8 w-8 text-xs',
     md: 'h-9 w-9 text-xs',
     lg: 'h-11 w-11 text-sm',
+    xl: 'h-20 w-20 text-xl',
   };
 
   const tones = {
@@ -22,6 +23,18 @@ export function Avatar({ name, size = 'md', tone = 'lime', className = '' }) {
     emerald:
       'bg-emerald-500/15 text-emerald-700 ring-emerald-500/25 dark:bg-emerald-500/15 dark:text-emerald-300 dark:ring-emerald-400/25',
   };
+
+  if (src) {
+    return (
+      <img
+        src={src}
+        alt={name || 'Avatar'}
+        className={`inline-block shrink-0 rounded-full object-cover ring-2 ring-white/20 ${
+          sizes[size] || sizes.md
+        } ${className}`}
+      />
+    );
+  }
 
   return (
     <span
