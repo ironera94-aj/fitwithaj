@@ -2,15 +2,29 @@ import { useState, useEffect } from 'react';
 
 export function useLocalStorage(key, initialValue) {
   const [storedValue, setStoredValue] = useState(() => {
+    const fallback =
+      typeof initialValue === 'function' ? initialValue() : initialValue;
     try {
       const item = window.localStorage.getItem(key);
-      if (item !== null) {
-        return JSON.parse(item);
+      if (item === null) return fallback;
+      const parsed = JSON.parse(item);
+      if (parsed === null || parsed === undefined) return fallback;
+      // Guard against corrupted type mismatch (e.g. expected array, got object/string)
+      if (Array.isArray(fallback) && !Array.isArray(parsed)) {
+        return fallback;
       }
-      return typeof initialValue === 'function' ? initialValue() : initialValue;
+      if (
+        typeof fallback === 'object' &&
+        !Array.isArray(fallback) &&
+        fallback !== null &&
+        (typeof parsed !== 'object' || Array.isArray(parsed))
+      ) {
+        return fallback;
+      }
+      return parsed;
     } catch (error) {
-      console.error(`Error reading localStorage key "${key}":`, error);
-      return typeof initialValue === 'function' ? initialValue() : initialValue;
+      console.error(`Corrupted localStorage key "${key}", falling back:`, error);
+      return fallback;
     }
   });
 

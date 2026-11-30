@@ -76,6 +76,7 @@ export function DashboardPage() {
   const { members, plans, attendance, payments, classes, expenses, enquiries, isLoading } = useGym();
   const { t } = useTranslation();
   const [selectedMetric, setSelectedMetric] = useState(null);
+  const [bannerDismissed, setBannerDismissed] = useState(false);
   const today = getTodayISO();
   const isReceptionist = session?.role === 'Receptionist';
 
@@ -237,6 +238,12 @@ export function DashboardPage() {
     );
   }, [enquiries, today]);
 
+  const expiringIn3DaysCount = useMemo(() => {
+    return stats.expiringSoonList.filter(
+      (m) => m.daysLeft >= 0 && m.daysLeft <= 3
+    ).length;
+  }, [stats.expiringSoonList]);
+
   if (isLoading) return <LoadingSkeleton rows={4} />;
 
   const kpiCards = [
@@ -333,6 +340,32 @@ export function DashboardPage() {
           </Link>
         }
       />
+
+      {!bannerDismissed && expiringIn3DaysCount > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#FF6B2C]/35 bg-[#FF6B2C]/10 px-4 py-3 text-sm text-orange-900 dark:text-orange-100">
+          <div className="flex items-center gap-2.5">
+            <AlertTriangle className="h-4.5 w-4.5 shrink-0 text-[#FF6B2C]" strokeWidth={1.5} />
+            <span className="font-medium">
+              <strong>{expiringIn3DaysCount}</strong>{' '}
+              {expiringIn3DaysCount === 1 ? 'membership expires' : 'memberships expire'}{' '}
+              in the next 3 days
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <Link to="/renewals">
+              <Button size="sm">View</Button>
+            </Link>
+            <button
+              type="button"
+              onClick={() => setBannerDismissed(true)}
+              className="rounded-xl p-1.5 text-slate-500 hover:bg-black/10 dark:text-slate-300 dark:hover:bg-white/10"
+              aria-label="Dismiss reminder banner"
+            >
+              <X className="h-4 w-4" strokeWidth={1.5} />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Hero KPI Cards */}
       <div

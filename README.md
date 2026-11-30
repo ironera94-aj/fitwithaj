@@ -1,21 +1,21 @@
 # FitWithAj — Gym Management Suite
 
-A modern, dark-first gym management web application built with **React**, **Vite**, **Tailwind CSS**, **Framer Motion**, and **Recharts**. All data is stored locally in the browser (`localStorage` / `sessionStorage`) with INR (`₹`) currency formatting and `DD/MM/YYYY` date formatting.
+A dark-first, offline-capable PWA gym management web application built with **React**, **Vite**, **Tailwind CSS**, **Framer Motion**, and **Recharts**. All data is persisted locally in browser `localStorage` / `sessionStorage` with INR (`₹`) currency formatting, `DD/MM/YYYY` dates, and **English / Hindi / Marathi** multi-language support.
 
-## Features
-- **Authentication**: Split-screen glassmorphic login page with `Admin` and `Receptionist` roles, `Remember me` (`localStorage` vs `sessionStorage`), and protected routes.
-- **Dashboard**: Interactive KPI cards with sparklines & drilldowns, 7-day Revenue & Check-In charts, Membership Plan donut chart, Peak Hours attendance heatmap, Expiring Soon WhatsApp reminders, and Today's Classes progress bars.
-- **Members**: Directory with auto-calculated expiry dates, status badges (`Active`, `Expiring Soon`, `Expired`), search, filters, and CSV export.
-- **Membership Plans**: Manage Monthly, Quarterly, Half-Yearly, and Yearly plans.
-- **Attendance**: Quick search check-in with automatic blocking for expired memberships and per-member visit history.
-- **Payments**: Record `Cash` / `UPI` / `Card` payments, auto-update expiry on renewals, track pending dues, and print receipts.
-- **Trainers & Classes**: Trainer profiles and weekly class schedule (`Yoga`, `Zumba`, `Strength`, `Cardio`) with overbooking prevention.
-- **Command Palette**: Press `Cmd+K` / `Ctrl+K` for instant global search.
+## Key Features
+- **Authentication & Security**: Split-screen glassmorphic login (`Admin` / `Receptionist`), first-login default password enforcement (`/change-password`), CSP meta tag, and role-based access control.
+- **Dashboard**: Clickable hero KPI cards with sparklines & drilldowns, 3-day expiry reminder banner, Revenue & Check-In charts, Revenue vs Expenses & Net Profit (Admin-only), Peak Hours heatmap, and Follow-ups Due Today.
+- **Members & Profiles (`/members`, `/members/:id`)**: 10-digit Indian mobile & duplicate-phone validation, auto-calculated expiry, Freeze Membership, base64 photo upload, SVG plan progress ring, attendance streak, BMI & weight progress chart, and printable QR ID card.
+- **Attendance (`/attendance`)**: Quick Search and `html5-qrcode` camera Scan Check-In mode with beep feedback and automatic blocking for expired/frozen memberships.
+- **Billing, Invoices & Offers (`/payments`, `/invoices/:id`, `/offers`)**: Partial payments, balance due tracking, `FWA-0001` printable/PDF invoices with `upi://pay` QR codes, WhatsApp sharing, and percent/flat coupon codes.
+- **Lead Tracker & Renewals (`/enquiries`, `/renewals`)**: Kanban & Table lead views with one-click **Convert to member**, plus 7/15/30-day renewal tabs with editable WhatsApp templates.
+- **Reports, Expenses & Audit Log (`/reports`, `/expenses`, `/audit-log`)**: Date-filtered CSV & PDF exports, studio expense tracking, and an Admin-only Audit Log.
+- **Data Safety (`/settings`)**: 6-second **Undo** soft deletes for Members and Payments, JSON Backup & Restore, and offline PWA support.
 
 ## Demo Credentials
-| Role | Username | Password |
+| Role | Username | Default Password |
 | :--- | :--- | :--- |
-| Admin | `admin` | `admin123` |
+| Admin | `admin` | `admin123` *(prompted to change on first login)* |
 | Receptionist | `reception` | `rec123` |
 
 ## Run Locally
@@ -28,14 +28,11 @@ npm run dev
 ```
 *(On Windows PowerShell with restricted script execution, use `npm.cmd install` and `npm.cmd run dev`.)*
 
-## Host on GitHub Pages
-This project includes a GitHub Actions workflow (`.github/workflows/deploy.yml`) and uses `HashRouter` + relative `base: './'` so it works out of the box on GitHub Pages.
-
-1. Create an empty repository (e.g. `fitwithaj`) at https://github.com/new.
-2. Push this repo:
+## Deploy to GitHub Pages
+1. Ensure `base` in `vite.config.js` matches your repository name (`'/fitwithaj/'`).
+2. Push to the `main` branch:
    ```bash
-   git remote add origin https://github.com/ironera94-aj/fitwithaj.git
    git push -u origin main
    ```
-3. On GitHub, open **Settings → Pages**, and set **Source** to **GitHub Actions**.
-4. Your site will automatically build and deploy to `https://ironera94-aj.github.io/fitwithaj/`.
+3. In GitHub **Settings → Pages**, set **Source** to **GitHub Actions**.
+4. `.github/workflows/deploy.yml` builds and deploys automatically to `https://ironera94-aj.github.io/fitwithaj/`.

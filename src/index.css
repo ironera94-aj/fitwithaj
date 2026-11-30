@@ -11,6 +11,21 @@
   h1, h2, h3, h4, .font-heading {
     font-family: 'Poppins', 'Inter', system-ui, sans-serif;
   }
+
+  /* Prevent iOS auto-zoom on form focus by keeping mobile inputs >= 16px */
+  @media (max-width: 640px) {
+    input, select, textarea {
+      font-size: 16px !important;
+    }
+  }
+}
+
+.safe-area-bottom {
+  padding-bottom: max(0.375rem, env(safe-area-inset-bottom));
+}
+
+.safe-area-top {
+  padding-top: env(safe-area-inset-top);
 }
 
 .tabular-nums {

@@ -1,4 +1,5 @@
-import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { lazy, Suspense } from 'react';
+import { HashRouter, Routes, Route } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 import { ThemeProvider } from './context/ThemeContext';
 import { LanguageProvider } from './context/LanguageContext';
@@ -6,77 +7,143 @@ import { ToastProvider } from './context/ToastContext';
 import { AuthProvider } from './context/AuthContext';
 import { GymProvider } from './context/GymContext';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
+import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { ToastContainer } from './components/ui/ToastContainer';
+import { LoadingSkeleton } from './components/ui/LoadingSkeleton';
 import { AppLayout } from './components/layout/AppLayout';
-import { LoginPage } from './pages/LoginPage';
-import { ChangePasswordPage } from './pages/ChangePasswordPage';
-import { DashboardPage } from './pages/DashboardPage';
-import { MembersPage } from './pages/MembersPage';
-import { MemberProfilePage } from './pages/MemberProfilePage';
-import { MembershipPlansPage } from './pages/MembershipPlansPage';
-import { AttendancePage } from './pages/AttendancePage';
-import { PaymentsPage } from './pages/PaymentsPage';
-import { InvoicePage } from './pages/InvoicePage';
-import { RenewalCenterPage } from './pages/RenewalCenterPage';
-import { EnquiriesPage } from './pages/EnquiriesPage';
-import { OffersPage } from './pages/OffersPage';
-import { ReportsPage } from './pages/ReportsPage';
-import { ExpensesPage } from './pages/ExpensesPage';
-import { TrainersClassesPage } from './pages/TrainersClassesPage';
-import { AuditLogPage } from './pages/AuditLogPage';
-import { SettingsPage } from './pages/SettingsPage';
+
+const LoginPage = lazy(() =>
+  import('./pages/LoginPage').then((m) => ({ default: m.LoginPage }))
+);
+const ChangePasswordPage = lazy(() =>
+  import('./pages/ChangePasswordPage').then((m) => ({
+    default: m.ChangePasswordPage,
+  }))
+);
+const DashboardPage = lazy(() =>
+  import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage }))
+);
+const MembersPage = lazy(() =>
+  import('./pages/MembersPage').then((m) => ({ default: m.MembersPage }))
+);
+const MemberProfilePage = lazy(() =>
+  import('./pages/MemberProfilePage').then((m) => ({
+    default: m.MemberProfilePage,
+  }))
+);
+const MembershipPlansPage = lazy(() =>
+  import('./pages/MembershipPlansPage').then((m) => ({
+    default: m.MembershipPlansPage,
+  }))
+);
+const AttendancePage = lazy(() =>
+  import('./pages/AttendancePage').then((m) => ({ default: m.AttendancePage }))
+);
+const PaymentsPage = lazy(() =>
+  import('./pages/PaymentsPage').then((m) => ({ default: m.PaymentsPage }))
+);
+const InvoicePage = lazy(() =>
+  import('./pages/InvoicePage').then((m) => ({ default: m.InvoicePage }))
+);
+const RenewalCenterPage = lazy(() =>
+  import('./pages/RenewalCenterPage').then((m) => ({
+    default: m.RenewalCenterPage,
+  }))
+);
+const EnquiriesPage = lazy(() =>
+  import('./pages/EnquiriesPage').then((m) => ({ default: m.EnquiriesPage }))
+);
+const OffersPage = lazy(() =>
+  import('./pages/OffersPage').then((m) => ({ default: m.OffersPage }))
+);
+const ReportsPage = lazy(() =>
+  import('./pages/ReportsPage').then((m) => ({ default: m.ReportsPage }))
+);
+const ExpensesPage = lazy(() =>
+  import('./pages/ExpensesPage').then((m) => ({ default: m.ExpensesPage }))
+);
+const TrainersClassesPage = lazy(() =>
+  import('./pages/TrainersClassesPage').then((m) => ({
+    default: m.TrainersClassesPage,
+  }))
+);
+const AuditLogPage = lazy(() =>
+  import('./pages/AuditLogPage').then((m) => ({ default: m.AuditLogPage }))
+);
+const SettingsPage = lazy(() =>
+  import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage }))
+);
+const NotFoundPage = lazy(() =>
+  import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage }))
+);
 
 export function App() {
   return (
-    <MotionConfig reducedMotion="user">
-      <ThemeProvider>
-        <LanguageProvider>
-          <ToastProvider>
-            <AuthProvider>
-              <GymProvider>
-                <HashRouter>
-                  <Routes>
-                    <Route path="/login" element={<LoginPage />} />
-                    <Route
-                      element={
-                        <ProtectedRoute>
-                          <AppLayout />
-                        </ProtectedRoute>
+    <ErrorBoundary>
+      <MotionConfig reducedMotion="user">
+        <ThemeProvider>
+          <LanguageProvider>
+            <ToastProvider>
+              <AuthProvider>
+                <GymProvider>
+                  <HashRouter>
+                    <Suspense
+                      fallback={
+                        <div className="min-h-screen bg-[#0A0A0F] p-6">
+                          <LoadingSkeleton rows={5} />
+                        </div>
                       }
                     >
-                      <Route path="/" element={<DashboardPage />} />
-                      <Route path="/members" element={<MembersPage />} />
-                      <Route path="/members/:id" element={<MemberProfilePage />} />
-                      <Route path="/plans" element={<MembershipPlansPage />} />
-                      <Route path="/attendance" element={<AttendancePage />} />
-                      <Route path="/payments" element={<PaymentsPage />} />
-                      <Route path="/invoices/:id" element={<InvoicePage />} />
-                      <Route path="/renewals" element={<RenewalCenterPage />} />
-                      <Route path="/enquiries" element={<EnquiriesPage />} />
-                      <Route path="/offers" element={<OffersPage />} />
-                      <Route path="/reports" element={<ReportsPage />} />
-                      <Route path="/expenses" element={<ExpensesPage />} />
-                      <Route
-                        path="/trainers-classes"
-                        element={<TrainersClassesPage />}
-                      />
-                      <Route path="/audit-log" element={<AuditLogPage />} />
-                      <Route path="/settings" element={<SettingsPage />} />
-                      <Route
-                        path="/change-password"
-                        element={<ChangePasswordPage />}
-                      />
-                    </Route>
-                    <Route path="*" element={<Navigate to="/" replace />} />
-                  </Routes>
-                  <ToastContainer />
-                </HashRouter>
-              </GymProvider>
-            </AuthProvider>
-          </ToastProvider>
-        </LanguageProvider>
-      </ThemeProvider>
-    </MotionConfig>
+                      <Routes>
+                        <Route path="/login" element={<LoginPage />} />
+                        <Route
+                          element={
+                            <ProtectedRoute>
+                              <AppLayout />
+                            </ProtectedRoute>
+                          }
+                        >
+                          <Route path="/" element={<DashboardPage />} />
+                          <Route path="/members" element={<MembersPage />} />
+                          <Route
+                            path="/members/:id"
+                            element={<MemberProfilePage />}
+                          />
+                          <Route path="/plans" element={<MembershipPlansPage />} />
+                          <Route path="/attendance" element={<AttendancePage />} />
+                          <Route path="/payments" element={<PaymentsPage />} />
+                          <Route path="/invoices/:id" element={<InvoicePage />} />
+                          <Route
+                            path="/renewals"
+                            element={<RenewalCenterPage />}
+                          />
+                          <Route path="/enquiries" element={<EnquiriesPage />} />
+                          <Route path="/offers" element={<OffersPage />} />
+                          <Route path="/reports" element={<ReportsPage />} />
+                          <Route path="/expenses" element={<ExpensesPage />} />
+                          <Route
+                            path="/trainers-classes"
+                            element={<TrainersClassesPage />}
+                          />
+                          <Route path="/audit-log" element={<AuditLogPage />} />
+                          <Route path="/settings" element={<SettingsPage />} />
+                          <Route
+                            path="/change-password"
+                            element={<ChangePasswordPage />}
+                          />
+                          <Route path="*" element={<NotFoundPage />} />
+                        </Route>
+                      </Routes>
+                    </Suspense>
+                    <ToastContainer />
+                  </HashRouter>
+                </GymProvider>
+              </AuthProvider>
+            </ToastProvider>
+          </LanguageProvider>
+        </ThemeProvider>
+      </MotionConfig>
+    </ErrorBoundary>
   );
 }
 

@@ -104,8 +104,8 @@ export function EnquiriesPage() {
   const validate = () => {
     const next = {};
     if (!form.name.trim()) next.name = 'Lead name is required.';
-    if (!/^\d{10}$/.test(form.phone.trim())) {
-      next.phone = 'Enter a valid 10-digit phone number.';
+    if (!/^[6-9]\d{9}$/.test(form.phone.trim())) {
+      next.phone = 'Enter a valid 10-digit Indian mobile number (starts with 6-9).';
     }
     if (!form.followUpDate) next.followUpDate = 'Follow-up date is required.';
     setErrors(next);

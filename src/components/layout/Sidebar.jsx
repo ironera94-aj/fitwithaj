@@ -189,14 +189,14 @@ export function Sidebar() {
       </motion.aside>
 
       {/* Mobile Bottom Tab Bar */}
-      <nav className="no-print fixed right-0 bottom-0 left-0 z-40 flex items-center justify-around overflow-x-auto border-t border-slate-200/80 bg-white/90 px-1 py-1.5 backdrop-blur-xl lg:hidden dark:border-white/10 dark:bg-[#0E0E14]/95">
+      <nav className="no-print safe-area-bottom fixed right-0 bottom-0 left-0 z-40 flex items-center justify-around overflow-x-auto border-t border-slate-200/80 bg-white/90 px-1 pt-1.5 backdrop-blur-xl lg:hidden dark:border-white/10 dark:bg-[#0E0E14]/95">
         {visibleNavItems.slice(0, 6).map(({ to, shortKey, icon: Icon, end }) => (
           <NavLink
             key={to}
             to={to}
             end={end}
             className={({ isActive }) =>
-              `flex flex-col items-center gap-0.5 rounded-xl px-2.5 py-1.5 text-[10px] font-medium transition-colors ${
+              `flex min-h-[44px] min-w-[44px] flex-col items-center justify-center gap-0.5 rounded-xl px-2.5 py-1.5 text-[10px] font-medium transition-colors ${
                 isActive
                   ? 'text-lime-700 dark:text-[#C6FF3D]'
                   : 'text-slate-500 dark:text-slate-400'

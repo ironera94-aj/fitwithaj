@@ -175,13 +175,25 @@ export function MembersPage() {
 
   const validate = () => {
     const next = {};
+    const cleanPhone = form.phone.trim();
     if (!form.name.trim()) next.name = 'Member name is required.';
-    if (!/^\d{10}$/.test(form.phone.trim())) {
-      next.phone = 'Enter a valid 10-digit phone number.';
+    if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
+      next.phone = 'Enter a valid 10-digit Indian mobile number (starts with 6-9).';
+    } else if (
+      members.some((m) => m.phone === cleanPhone && m.id !== editingMember?.id)
+    ) {
+      next.phone = 'A member with this phone number already exists.';
     }
     if (!form.planId) next.planId = 'Please select a membership plan.';
     if (!form.startDate) next.startDate = 'Start date is required.';
-    if (!form.expiryDate) next.expiryDate = 'Expiry date is required.';
+    if (!form.expiryDate) {
+      next.expiryDate = 'Expiry date is required.';
+    } else if (!editingMember && form.expiryDate < getTodayISO()) {
+      next.startDate = 'Start date results in a past-dated expiry.';
+    }
+    if (Number(form.pendingDue) < 0) {
+      next.pendingDue = 'Pending due cannot be negative.';
+    }
     setErrors(next);
     return Object.keys(next).length === 0;
   };
