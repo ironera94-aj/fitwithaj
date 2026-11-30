@@ -97,8 +97,12 @@ export function TopBar({
             title="Go to Dashboard"
             className="inline-flex min-h-[44px] min-w-0 shrink-0 items-center rounded-xl transition-opacity hover:opacity-90"
           >
-            <BrandLogo variant="full" size={30} className="hidden lg:inline-flex" />
-            <BrandLogo variant="icon" size={32} className="lg:hidden" />
+            <span className="hidden lg:inline-flex">
+              <BrandLogo variant="full" size={30} />
+            </span>
+            <span className="inline-flex lg:hidden">
+              <BrandLogo variant="icon" size={32} />
+            </span>
           </Link>
 
           {/* Sidebar Manual/Auto-hide & Show/Hide buttons aligned along sidebar edge */}
@@ -149,7 +153,7 @@ export function TopBar({
           </div>
         </div>
 
-        <div className="min-w-0 lg:pl-8">
+        <div className="hidden min-w-0 sm:block lg:pl-8">
           <p className="theme-display truncate text-sm font-semibold text-[var(--text)] sm:text-base">
             {t(getGreetingKey())},{' '}
             <span className="text-[var(--accent)]">
